@@ -64,9 +64,7 @@ def _async_migrate_host_derived_ids(
     if old_host == new_host:
         return
     entity_registry = er.async_get(hass)
-    for reg_entry in er.async_entries_for_config_entry(
-        entity_registry, entry.entry_id
-    ):
+    for reg_entry in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
         if old_host not in reg_entry.unique_id:
             continue
         new_uid = reg_entry.unique_id.replace(old_host, new_host, 1)

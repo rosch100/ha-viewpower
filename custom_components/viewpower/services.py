@@ -60,6 +60,4 @@ def async_register_services(hass: HomeAssistant) -> None:
         (SERVICE_START_BATTERY_TEST, _battery_start),
         (SERVICE_STOP_BATTERY_TEST, _battery_stop),
     ):
-        hass.services.async_register(
-            DOMAIN, service, handler, schema=SERVICE_SCHEMA
-        )
+        hass.services.async_register(DOMAIN, service, handler, schema=SERVICE_SCHEMA)

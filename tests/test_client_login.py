@@ -59,9 +59,7 @@ async def test_login_success_and_failure() -> None:
 
     try:
         async with aiohttp.ClientSession() as session:
-            client = ViewPowerClient(
-                session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD
-            )
+            client = ViewPowerClient(session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD)
             await client.async_login()
             assert await client.async_get_login_value() == "1"
             payload = await client.async_get_monitor()
@@ -103,9 +101,7 @@ async def test_validate_requires_initialized_and_login() -> None:
 
     try:
         async with aiohttp.ClientSession() as session:
-            client = ViewPowerClient(
-                session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD
-            )
+            client = ViewPowerClient(session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD)
             with pytest.raises(ViewPowerNotInitializedError):
                 await client.async_validate()
             state["init"] = "data:SYSTEM_INITIALIZED"

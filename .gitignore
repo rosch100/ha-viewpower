@@ -27,6 +27,7 @@ ENV/
 # OS
 .DS_Store
 Thumbs.db
+actionlint
 
 # Secrets
 *.key
@@ -34,3 +35,7 @@ Thumbs.db
 secrets.yaml
 .env
 scripts/.env
+
+# Brands Repository (lokales Clone)
+brands/
+brands_repo_files/

@@ -156,7 +156,9 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "output_rating_voltage": parse_number(
                 identity.get("outputRatingVoltage") or rating.get("outputRatingVoltage")
             ),
-            "output_rating_frequency": parse_number(rating.get("outputRatingFrequency")),
+            "output_rating_frequency": parse_number(
+                rating.get("outputRatingFrequency")
+            ),
             "rated_battery_voltage": parse_number(rating.get("batteryVoltage")),
             "rated_capacity": text_or_none(rating.get("ratedCapacity")),
             "firmware_version": text_or_none(identity.get("fwVersion")),

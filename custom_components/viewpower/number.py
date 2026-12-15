@@ -42,12 +42,12 @@ async def _fresh_local(coordinator: ViewPowerCoordinator) -> dict:
     try:
         return await coordinator.client.async_get_shutdown_local()
     except ViewPowerError as err:
-        raise HomeAssistantError(
-            f"Could not read shutdown settings: {err}"
-        ) from err
+        raise HomeAssistantError(f"Could not read shutdown settings: {err}") from err
 
 
-async def _write_shutdown_seconds(coordinator: ViewPowerCoordinator, value: float) -> None:
+async def _write_shutdown_seconds(
+    coordinator: ViewPowerCoordinator, value: float
+) -> None:
     local = await _fresh_local(coordinator)
     fields = with_bat_mode_shutdown_seconds(local, int(value))
     try:

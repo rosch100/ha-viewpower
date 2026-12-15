@@ -54,7 +54,11 @@ def with_bat_mode_shutdown_seconds(
     """Return form fields with batModeShutdown time set from total seconds."""
     minutes = total_seconds // SECONDS_PER_MINUTE
     seconds = total_seconds % SECONDS_PER_MINUTE
-    updated = {**local, "batModeShutdownTime": minutes, "batModeShutdownSeconds": seconds}
+    updated = {
+        **local,
+        "batModeShutdownTime": minutes,
+        "batModeShutdownSeconds": seconds,
+    }
     if "shutdownTimeMillis" in local:
         updated["shutdownTimeMillis"] = total_seconds * 1000
     if "shutdownTime" in local:

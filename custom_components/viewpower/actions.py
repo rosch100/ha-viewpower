@@ -53,9 +53,7 @@ async def async_apply_recommended_shutdown(
     try:
         local = await coordinator.client.async_get_shutdown_local()
     except ViewPowerError as err:
-        raise HomeAssistantError(
-            f"Could not read shutdown settings: {err}"
-        ) from err
+        raise HomeAssistantError(f"Could not read shutdown settings: {err}") from err
     if not local:
         raise ServiceValidationError("ViewPower returned no local shutdown settings")
 

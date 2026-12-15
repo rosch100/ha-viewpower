@@ -18,9 +18,7 @@ MONITOR = (
     Path(__file__).parent / "fixtures" / "reqMonitorData-live-2026-12-14.json"
 ).read_text(encoding="utf-8")
 SHUTDOWN = (
-    Path(__file__).parent
-    / "fixtures"
-    / "shutdown-getDefaultLocal-live-2026-12-14.json"
+    Path(__file__).parent / "fixtures" / "shutdown-getDefaultLocal-live-2026-12-14.json"
 ).read_text(encoding="utf-8")
 
 
@@ -80,9 +78,7 @@ async def test_update_local_shutdown_and_realtime_ctrl() -> None:
 
     try:
         async with aiohttp.ClientSession() as session:
-            client = ViewPowerClient(
-                session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD
-            )
+            client = ViewPowerClient(session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD)
             await client.async_login()
             local = await client.async_get_shutdown_local()
             assert local["batCapacity"] == 30
@@ -128,9 +124,7 @@ async def test_nologin_triggers_reauth_then_succeeds() -> None:
 
     try:
         async with aiohttp.ClientSession() as session:
-            client = ViewPowerClient(
-                session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD
-            )
+            client = ViewPowerClient(session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD)
             await client.async_login()
             assert state["logins"] == 1
             payload = await client.async_get_monitor()
@@ -163,9 +157,7 @@ async def test_persistent_nologin_raises_auth() -> None:
 
     try:
         async with aiohttp.ClientSession() as session:
-            client = ViewPowerClient(
-                session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD
-            )
+            client = ViewPowerClient(session, base, DEFAULT_USERNAME, DEFAULT_PASSWORD)
             await client.async_login()
             with pytest.raises(ViewPowerAuthError):
                 await client.async_get_monitor()

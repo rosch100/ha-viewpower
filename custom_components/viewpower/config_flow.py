@@ -249,9 +249,7 @@ class ViewPowerConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_update_reload_and_abort(entry, data=data)
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=self.add_suggested_values_to_schema(
-                REAUTH_SCHEMA, entry.data
-            ),
+            data_schema=self.add_suggested_values_to_schema(REAUTH_SCHEMA, entry.data),
             description_placeholders={CONF_HOST: entry.data[CONF_HOST]},
             errors=errors,
         )

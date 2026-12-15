@@ -51,13 +51,13 @@ def battery_reserve_seconds(
     if capacity_percent <= 0:
         return 0
     return int(
-        runtime_seconds
-        * (capacity_percent - low_threshold_percent)
-        / capacity_percent
+        runtime_seconds * (capacity_percent - low_threshold_percent) / capacity_percent
     )
 
 
-def recommendation(data: dict[str, Any], options: dict[str, Any] | None) -> Recommendation:
+def recommendation(
+    data: dict[str, Any], options: dict[str, Any] | None
+) -> Recommendation:
     """Compute recommended shutdown seconds and battery reserve from coordinator data."""
     opts = options_with_defaults(options)
     os_seconds = int(opts[CONF_ASSUMED_OS_SHUTDOWN])
