@@ -1,14 +1,14 @@
 {
   "domain": "viewpower",
   "name": "ViewPower",
+  "after_dependencies": [
+    "hassio"
+  ],
   "codeowners": [
     "@rosch100"
   ],
   "config_flow": true,
   "dependencies": [],
-  "after_dependencies": [
-    "hassio"
-  ],
   "documentation": "https://github.com/rosch100/ha-viewpower",
   "integration_type": "device",
   "iot_class": "local_polling",
