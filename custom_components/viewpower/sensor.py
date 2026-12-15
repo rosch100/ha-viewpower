@@ -27,6 +27,7 @@ from homeassistant.helpers.typing import StateType
 
 from . import ViewPowerConfigEntry
 from .entity import ViewPowerEntity
+from .values import text_or_none
 
 PARALLEL_UPDATES = 0
 
@@ -201,14 +202,14 @@ SENSORS: tuple[ViewPowerSensorDescription, ...] = (
         translation_key="firmware_version",
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
-        value_fn=lambda d: _text_or_none(d.get("firmware_version")),
+        value_fn=lambda d: text_or_none(d.get("firmware_version")),
     ),
     ViewPowerSensorDescription(
         key="product_sn",
         translation_key="product_sn",
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
-        value_fn=lambda d: _text_or_none(d.get("product_sn")),
+        value_fn=lambda d: text_or_none(d.get("product_sn")),
     ),
     ViewPowerSensorDescription(
         key="recommendation_problem",
@@ -218,15 +219,6 @@ SENSORS: tuple[ViewPowerSensorDescription, ...] = (
         value_fn=lambda d: d.get("recommendation_problem"),
     ),
 )
-
-
-def _text_or_none(raw: Any) -> str | None:
-    if raw is None:
-        return None
-    text = str(raw).strip()
-    if text in {"", "----"}:
-        return None
-    return text
 
 
 async def async_setup_entry(

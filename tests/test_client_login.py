@@ -13,6 +13,8 @@ from custom_components.viewpower.client import (
     ViewPowerClient,
     ViewPowerNotInitializedError,
     base_url,
+    host_unique_id,
+    normalize_host,
 )
 from custom_components.viewpower.const import DEFAULT_PASSWORD, DEFAULT_USERNAME
 
@@ -112,9 +114,30 @@ async def test_validate_requires_initialized_and_login() -> None:
         await runner.cleanup()
 
 
+def test_normalize_host() -> None:
+    assert normalize_host("http://hyperv-muc2025.altanis.de") == (
+        "hyperv-muc2025.altanis.de"
+    )
+    assert normalize_host("https://host.example/ViewPower") == "host.example"
+    assert normalize_host("host.example:15178") == "host.example"
+    assert normalize_host("http://192.168.1.10:15178/ViewPower/") == "192.168.1.10"
+    assert normalize_host("fd00::20") == "[fd00::20]"
+    assert normalize_host("[fd00::20]") == "[fd00::20]"
+    assert normalize_host("[2001:db8::1]:15178") == "[2001:db8::1]"
+    assert normalize_host("http://[2001:db8::1]:15178/ViewPower/") == "[2001:db8::1]"
+    assert host_unique_id("[2001:0db8::1]") == "[2001:db8::1]"
+    assert host_unique_id("[2001:0db8::1]") == host_unique_id("[2001:db8::1]")
+
+
 def test_base_url() -> None:
     assert base_url("host", 15178) == "http://host:15178/ViewPower/"
     assert base_url("host", 15178, "ViewPower") == "http://host:15178/ViewPower/"
+    assert base_url("fd00::20", 15178) == "http://[fd00::20]:15178/ViewPower/"
+    assert base_url("192.168.1.10", 15178) == "http://192.168.1.10:15178/ViewPower/"
+    assert (
+        base_url("http://hyperv-muc2025.altanis.de", 15178)
+        == "http://hyperv-muc2025.altanis.de:15178/ViewPower/"
+    )
 
 
 def test_factory_defaults() -> None:

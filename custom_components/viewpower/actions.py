@@ -50,11 +50,16 @@ async def async_apply_recommended_shutdown(
     if rec.shutdown_time is None or rec.problem is not None:
         raise ServiceValidationError(rec.problem or "no recommendation available")
 
-    local = dict(coordinator.data.get("raw_shutdown_local") or {})
+    try:
+        local = await coordinator.client.async_get_shutdown_local()
+    except ViewPowerError as err:
+        raise HomeAssistantError(
+            f"Could not read shutdown settings: {err}"
+        ) from err
     if not local:
         raise ServiceValidationError("ViewPower returned no local shutdown settings")
 
-    local["batModeShutdownUps"] = bool(opts[CONF_TURN_OFF_UPS])
+    local = {**local, "batModeShutdownUps": bool(opts[CONF_TURN_OFF_UPS])}
     fields = with_bat_mode_shutdown_seconds(local, rec.shutdown_time)
     try:
         await coordinator.client.async_update_local_shutdown(fields)

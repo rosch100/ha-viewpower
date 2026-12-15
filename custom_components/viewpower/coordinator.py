@@ -7,8 +7,9 @@ import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import ViewPowerAuthError, ViewPowerClient, ViewPowerError
@@ -19,6 +20,7 @@ from .const import (
     SCAN_INTERVAL,
     options_with_defaults,
 )
+from .device_info import device_info_for_data
 from .shutdown_calibration import ProblemLog, RetryBackoff
 from .shutdown_recommendation import recommendation
 from .shutdown_settings import (
@@ -26,7 +28,14 @@ from .shutdown_settings import (
     low_battery_threshold_percent,
     with_bat_mode_shutdown_seconds,
 )
-from .values import minutes_to_seconds, parse_load_percent, parse_number
+from .values import (
+    device_label_from_tree,
+    minutes_to_seconds,
+    parse_bool,
+    parse_load_percent,
+    parse_number,
+    text_or_none,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -64,19 +73,36 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not isinstance(work, dict):
             raise UpdateFailed("workInfo missing or invalid")
 
-        port_name = monitor.get("portName") or ""
+        port_name = str(monitor.get("portName") or "")
         ups_info: dict[str, Any] = {}
         shutdown_local: dict[str, Any] = {}
         shutdown_remote: dict[str, Any] = {}
+        device_tree: list[Any] = []
+        if port_name:
+            try:
+                ups_info = await self.client.async_get_ups_info(port_name)
+            except ViewPowerAuthError as err:
+                raise ConfigEntryAuthFailed from err
+            except ViewPowerError as err:
+                _LOGGER.debug("ViewPower ups info failed: %s", err)
         try:
-            if port_name:
-                ups_info = await self.client.async_get_ups_info(str(port_name))
+            device_tree = await self.client.async_get_device_tree()
+        except ViewPowerAuthError as err:
+            raise ConfigEntryAuthFailed from err
+        except ViewPowerError as err:
+            _LOGGER.debug("ViewPower device tree failed: %s", err)
+        try:
             shutdown_local = await self.client.async_get_shutdown_local()
+        except ViewPowerAuthError as err:
+            raise ConfigEntryAuthFailed from err
+        except ViewPowerError as err:
+            _LOGGER.debug("ViewPower local shutdown failed: %s", err)
+        try:
             shutdown_remote = await self.client.async_get_shutdown_remote()
         except ViewPowerAuthError as err:
             raise ConfigEntryAuthFailed from err
         except ViewPowerError as err:
-            _LOGGER.debug("Optional ViewPower endpoints failed: %s", err)
+            _LOGGER.debug("ViewPower remote shutdown failed: %s", err)
 
         identity = ups_info.get("identity") if isinstance(ups_info, dict) else {}
         rating = ups_info.get("ratingInfo") if isinstance(ups_info, dict) else {}
@@ -90,15 +116,25 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         warnings = work.get("warnings")
         warning_count = len(warnings) if isinstance(warnings, list) else None
+        morphological = text_or_none(work.get("morphological")) or text_or_none(
+            identity.get("morphological")
+        )
+        ups_type = text_or_none(work.get("upsType"))
+        protocol_type = text_or_none(monitor.get("protocolType")) or text_or_none(
+            ups_info.get("protocolType")
+        )
 
         data: dict[str, Any] = {
             "raw_monitor": monitor,
             "raw_ups_info": ups_info,
+            "raw_device_tree": device_tree,
             "raw_shutdown_local": shutdown_local,
             "raw_shutdown_remote": shutdown_remote,
-            "port_name": port_name,
-            "protocol_type": monitor.get("protocolType") or ups_info.get("protocolType"),
-            "version": monitor.get("version"),
+            "port_name": port_name or None,
+            "device_label": device_label_from_tree(device_tree, port_name),
+            "protocol_type": protocol_type,
+            "ups_type": ups_type,
+            "version": text_or_none(monitor.get("version")),
             "ups_state": work.get("workMode"),
             "input_voltage": parse_number(work.get("inputVoltage")),
             "input_frequency": parse_number(work.get("inputFrequency")),
@@ -109,22 +145,24 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "battery_capacity": parse_number(work.get("batteryCapacity")),
             "battery_voltage": parse_number(work.get("batteryVoltage")),
             "battery_runtime": minutes_to_seconds(work.get("batteryRemainTime")),
-            "bypass_active": work.get("bypassActive"),
-            "buzzer_ctrl": work.get("buzzerCtrl"),
-            "charge_on": work.get("chargeON"),
-            "morphological": work.get("morphological") or identity.get("morphological"),
+            "bypass_active": parse_bool(work.get("bypassActive")),
+            "buzzer_ctrl": parse_bool(work.get("buzzerCtrl")),
+            "charge_on": parse_bool(work.get("chargeON")),
+            "morphological": morphological,
             "can_battery_test": work.get("canBatteryTest"),
             "warning_count": warning_count,
-            "fault_type": work.get("faultType"),
+            "fault_type": text_or_none(work.get("faultType")),
             "input_rating_voltage": parse_number(identity.get("inputRatingVoltage")),
             "output_rating_voltage": parse_number(
                 identity.get("outputRatingVoltage") or rating.get("outputRatingVoltage")
             ),
             "output_rating_frequency": parse_number(rating.get("outputRatingFrequency")),
             "rated_battery_voltage": parse_number(rating.get("batteryVoltage")),
-            "firmware_version": identity.get("fwVersion"),
-            "product_sn": identity.get("productSN"),
-            "io_phase": identity.get("ioPhase"),
+            "rated_capacity": text_or_none(rating.get("ratedCapacity")),
+            "firmware_version": text_or_none(identity.get("fwVersion")),
+            "product_sn": text_or_none(identity.get("productSN")),
+            "io_phase": text_or_none(identity.get("ioPhase"))
+            or text_or_none(work.get("ioPhase")),
             "device_shutdown_time": device_shutdown_seconds(shutdown_local)
             if shutdown_local
             else None,
@@ -149,7 +187,7 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
             if shutdown_local
             else None,
-            "buy_ups_pn": buy.get("upspn"),
+            "buy_ups_pn": text_or_none(buy.get("upspn")),
         }
 
         rec = recommendation(data, options_with_defaults(self.entry.options))
@@ -157,7 +195,17 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data["battery_reserve"] = rec.battery_reserve
         data["recommendation_problem"] = rec.problem
         await self._async_keep_shutdown_settings_current(data)
+        self._async_update_device_registry(data)
         return data
+
+    @callback
+    def _async_update_device_registry(self, data: dict[str, Any]) -> None:
+        """Push identity fields into the device registry on each poll."""
+        device_registry = dr.async_get(self.hass)
+        device_registry.async_get_or_create_from_info(
+            config_entry_id=self.entry.entry_id,
+            device_info=device_info_for_data(self.entry, data),
+        )
 
     async def _async_keep_shutdown_settings_current(self, data: dict[str, Any]) -> None:
         """Write recommended shutdown settings when auto-apply is on and values differ."""
@@ -189,7 +237,14 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not self._write_backoff.ready():
             return
         try:
-            payload_local = {**local, "batModeShutdownUps": want_off}
+            fresh = await self.client.async_get_shutdown_local()
+            if not fresh:
+                self._problems.report(
+                    "shutdown_settings",
+                    "ViewPower returned no local shutdown settings",
+                )
+                return
+            payload_local = {**fresh, "batModeShutdownUps": want_off}
             fields = with_bat_mode_shutdown_seconds(payload_local, int(recommended))
             await self.client.async_update_local_shutdown(fields)
         except ViewPowerError as err:

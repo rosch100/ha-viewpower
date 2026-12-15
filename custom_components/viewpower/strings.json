@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect ViewPower",
-        "description": "Enter the ViewPower web address and account. Factory defaults: Administrator / administrator.",
+        "description": "Enter hostname, IP address, or ViewPower URL, plus port and account. Scheme and path in the address are stripped automatically. Factory defaults: Administrator / administrator.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -32,12 +32,12 @@
       }
     },
     "error": {
-      "cannot_connect": "Cannot connect to ViewPower. Check host and port.",
+      "cannot_connect": "ViewPower is unreachable. Check host and port.",
       "invalid_auth": "Login failed. Check username and password.",
-      "not_initialized": "ViewPower is reachable but not initialized (no UPS or init failed)."
+      "not_initialized": "ViewPower is reachable but not initialized (no UPS or initialization failed)."
     },
     "abort": {
-      "already_configured": "This ViewPower host is already configured.",
+      "already_configured": "This ViewPower host is already set up.",
       "reauth_successful": "Re-authentication successful.",
       "reconfigure_successful": "Reconfiguration successful."
     }
@@ -49,14 +49,14 @@
         "data": {
           "auto_apply_shutdown_settings": "Write calculated shutdown settings automatically",
           "safety_margin_seconds": "Safety margin (minutes)",
-          "assumed_os_shutdown_seconds": "Assumed OS shutdown duration",
-          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown"
+          "assumed_os_shutdown_seconds": "Assumed operating-system shutdown duration",
+          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down"
         },
         "data_description": {
-          "auto_apply_shutdown_settings": "Off by default. When enabled, differing calculated shutdown settings are written on each poll.",
-          "safety_margin_seconds": "Added to the assumed OS shutdown time. Default: 3 minutes.",
+          "auto_apply_shutdown_settings": "Off by default. When enabled, differing calculated shutdown settings are written to ViewPower on each poll.",
+          "safety_margin_seconds": "Added to the assumed operating-system shutdown time. Default: 3 minutes.",
           "assumed_os_shutdown_seconds": "How long the operating system needs to shut down. Together with the safety margin this becomes the required shutdown time. Default: 3 minutes.",
-          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the OS shutdown (batModeShutdownUps)."
+          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down."
         }
       }
     }
@@ -80,50 +80,50 @@
   },
   "entity": {
     "sensor": {
-      "ups_state": { "name": "UPS state" },
+      "ups_state": { "name": "UPS status" },
       "input_voltage": { "name": "Input voltage" },
       "input_frequency": { "name": "Input frequency" },
       "output_voltage": { "name": "Output voltage" },
       "output_frequency": { "name": "Output frequency" },
       "output_load": { "name": "Output load" },
       "output_current": { "name": "Output current" },
-      "battery_capacity": { "name": "Battery capacity" },
+      "battery_capacity": { "name": "Battery charge" },
       "battery_voltage": { "name": "Battery voltage" },
-      "battery_runtime": { "name": "Battery runtime" },
+      "battery_runtime": { "name": "Battery remaining runtime" },
       "recommended_shutdown_time": { "name": "Recommended shutdown time" },
-      "battery_reserve": { "name": "Battery reserve" },
-      "device_shutdown_time": { "name": "Device shutdown time" },
+      "battery_reserve": { "name": "Runtime reserve until threshold" },
+      "device_shutdown_time": { "name": "Required shutdown time (UPS)" },
       "low_battery_threshold": { "name": "Low battery threshold" },
       "warning_count": { "name": "Warning count" },
-      "input_rating_voltage": { "name": "Input rating voltage" },
-      "output_rating_voltage": { "name": "Output rating voltage" },
-      "output_rating_frequency": { "name": "Output rating frequency" },
+      "input_rating_voltage": { "name": "Rated input voltage" },
+      "output_rating_voltage": { "name": "Rated output voltage" },
+      "output_rating_frequency": { "name": "Rated output frequency" },
       "over_temperature_value": { "name": "Over-temperature threshold" },
-      "firmware_version": { "name": "Firmware version" },
-      "product_sn": { "name": "Product serial number" },
+      "firmware_version": { "name": "Firmware version (UPS)" },
+      "product_sn": { "name": "Serial number" },
       "recommendation_problem": { "name": "Recommendation problem" }
     },
     "binary_sensor": {
       "bypass_active": { "name": "Bypass active" },
-      "buzzer_ctrl": { "name": "Buzzer enabled" },
+      "buzzer_ctrl": { "name": "Buzzer on" },
       "charge_on": { "name": "Charging" },
-      "turn_on_ups": { "name": "Turn on UPS after shutdown" },
-      "over_temperature_shutdown": { "name": "Over-temperature shutdown" },
-      "can_battery_test": { "name": "Battery test available" }
+      "turn_on_ups": { "name": "Turn UPS back on after shutdown" },
+      "over_temperature_shutdown": { "name": "Shut down on over-temperature" },
+      "can_battery_test": { "name": "Battery self-test available" }
     },
     "switch": {
       "buzzer": { "name": "Buzzer" },
-      "auto_apply_shutdown_settings": { "name": "Auto-apply shutdown settings" },
-      "turn_off_ups": { "name": "Turn off UPS after OS shutdown" }
+      "auto_apply_shutdown_settings": { "name": "Write calculated shutdown settings automatically" },
+      "turn_off_ups": { "name": "Switch off UPS after operating-system shutdown" }
     },
     "number": {
-      "device_shutdown_time_set": { "name": "Device shutdown time" },
+      "device_shutdown_time_set": { "name": "Required shutdown time (UPS)" },
       "low_battery_threshold_set": { "name": "Low battery threshold" },
       "safety_margin": { "name": "Safety margin" }
     },
     "button": {
-      "start_battery_test": { "name": "Start battery test" },
-      "stop_battery_test": { "name": "Stop battery test" },
+      "start_battery_test": { "name": "Start battery self-test" },
+      "stop_battery_test": { "name": "Stop battery self-test" },
       "apply_recommended_shutdown_settings": { "name": "Apply recommended shutdown settings" }
     }
   },
@@ -139,22 +139,22 @@
       }
     },
     "start_battery_test": {
-      "name": "Start battery test",
-      "description": "Starts the UPS battery self-test (realTimeCtrl secondsTestStart).",
+      "name": "Start battery self-test",
+      "description": "Starts the UPS battery self-test.",
       "fields": {
         "entry_id": {
           "name": "Config entry",
-          "description": "The integration entry whose UPS runs the battery test."
+          "description": "The integration entry whose UPS runs the self-test."
         }
       }
     },
     "stop_battery_test": {
-      "name": "Stop battery test",
-      "description": "Cancels a running UPS battery self-test (realTimeCtrl secondsTestCancel).",
+      "name": "Stop battery self-test",
+      "description": "Cancels a running UPS battery self-test.",
       "fields": {
         "entry_id": {
           "name": "Config entry",
-          "description": "The integration entry whose UPS should stop the battery test."
+          "description": "The integration entry whose UPS should stop the self-test."
         }
       }
     }

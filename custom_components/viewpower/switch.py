@@ -20,7 +20,8 @@ from .const import (
 )
 from .controls import OptionSwitch
 from .coordinator import ViewPowerCoordinator
-from .entity import ViewPowerEntity, device_info_for_data
+from .device_info import device_info_for_data
+from .entity import ViewPowerEntity
 
 PARALLEL_UPDATES = 0
 

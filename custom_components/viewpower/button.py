@@ -44,7 +44,9 @@ BUTTONS: tuple[ViewPowerButtonDescription, ...] = (
         key="apply_recommended_shutdown_settings",
         translation_key="apply_recommended_shutdown_settings",
         entity_category=EntityCategory.CONFIG,
-        press=async_apply_recommended_shutdown,
+        press=lambda coordinator: async_apply_recommended_shutdown(
+            coordinator, refresh=True
+        ),
     ),
 )
 

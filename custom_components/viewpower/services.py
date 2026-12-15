@@ -37,26 +37,24 @@ def _loaded_entry(
     return entry
 
 
-async def _apply(hass: HomeAssistant, call: ServiceCall) -> None:
-    entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
-    await async_apply_recommended_shutdown(entry.runtime_data, refresh=True)
-
-
-async def _battery_start(hass: HomeAssistant, call: ServiceCall) -> None:
-    entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
-    await async_start_battery_test(entry.runtime_data)
-
-
-async def _battery_stop(hass: HomeAssistant, call: ServiceCall) -> None:
-    entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
-    await async_stop_battery_test(entry.runtime_data)
-
-
 @callback
 def async_register_services(hass: HomeAssistant) -> None:
     """Register ViewPower domain services once."""
     if hass.services.has_service(DOMAIN, SERVICE_APPLY_RECOMMENDED):
         return
+
+    async def _apply(call: ServiceCall) -> None:
+        entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
+        await async_apply_recommended_shutdown(entry.runtime_data, refresh=True)
+
+    async def _battery_start(call: ServiceCall) -> None:
+        entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
+        await async_start_battery_test(entry.runtime_data)
+
+    async def _battery_stop(call: ServiceCall) -> None:
+        entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
+        await async_stop_battery_test(entry.runtime_data)
+
     for service, handler in (
         (SERVICE_APPLY_RECOMMENDED, _apply),
         (SERVICE_START_BATTERY_TEST, _battery_start),

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 from collections.abc import Awaitable, Callable, Mapping
 from functools import wraps
 from typing import Any, Concatenate
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 import aiohttp
 
@@ -17,6 +18,7 @@ LOGIN_PATH = "login/userLogin"
 LOGIN_VALUE_PATH = "login/getLoginValue"
 LOGOUT_PATH = "login/userLogout"
 INITIALIZED_PATH = "isInitialized"
+DEVICE_TREE_PATH = "initDeviceTree"
 MONITOR_PATH = "workstatus/reqMonitorData"
 UPS_INFO_PATH = "queryUpsInfo"
 SHUTDOWN_LOCAL_PATH = "shutdown/getDefaultLocal"
@@ -38,11 +40,49 @@ class ViewPowerNotInitializedError(ViewPowerError):
     """ViewPower is reachable but not initialized (no UPS / failed init)."""
 
 
+def normalize_host(host: str) -> str:
+    """Strip scheme/path/port from user input; bracket IPv6 for URLs."""
+    value = host.strip()
+    if not value:
+        return value
+    if "://" in value:
+        parsed = urlparse(value)
+        if parsed.hostname:
+            value = parsed.hostname
+        else:
+            value = value.split("://", 1)[1]
+    if "/" in value.split("]")[-1]:
+        value = value.split("/")[0]
+    if value.startswith("["):
+        close = value.find("]")
+        if close != -1:
+            rest = value[close + 1 :]
+            if not rest or (rest.startswith(":") and rest[1:].isdigit()):
+                value = value[1:close]
+    elif value.count(":") == 1:
+        host_part, _, port_part = value.rpartition(":")
+        if port_part.isdigit():
+            value = host_part
+    candidate = value.strip().strip("[]")
+    try:
+        parsed_ip = ipaddress.ip_address(candidate)
+    except ValueError:
+        return candidate
+    if parsed_ip.version == 6:
+        return f"[{parsed_ip.compressed}]"
+    return str(parsed_ip)
+
+
+def host_unique_id(host: str) -> str:
+    """Config-entry unique_id for a host after normalization."""
+    return normalize_host(host).lower()
+
+
 def base_url(host: str, port: int, path: str = DEFAULT_PATH) -> str:
     """Base URL of the ViewPower web app (trailing slash)."""
     normalized = path if path.startswith("/") else f"/{path}"
     normalized = normalized.rstrip("/")
-    return f"http://{host}:{port}{normalized}/"
+    return f"http://{normalize_host(host)}:{port}{normalized}/"
 
 
 def _text_body(path: str, text: str) -> str:
@@ -227,6 +267,17 @@ class ViewPowerClient:
     async def async_get_ups_info(self, port_name: str) -> dict[str, Any]:
         """Return identity/rating JSON for one USB/LAN port."""
         return await self._get_json(UPS_INFO_PATH, params={"portName": port_name})
+
+    @_serialized
+    async def async_get_device_tree(self) -> list[Any]:
+        """Return the UPS device-tree nodes (CURRENT/LAN/INTERNET)."""
+        payload = _json_body(
+            DEVICE_TREE_PATH,
+            await self._request_authenticated("GET", DEVICE_TREE_PATH),
+        )
+        if not isinstance(payload, list):
+            raise ViewPowerError(f"{DEVICE_TREE_PATH} returned unexpected format")
+        return payload
 
     @_serialized
     async def async_get_shutdown_local(self) -> dict[str, Any]:

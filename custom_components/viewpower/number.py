@@ -21,7 +21,8 @@ from .client import ViewPowerError
 from .const import CONF_SAFETY_MARGIN, SECONDS_PER_MINUTE
 from .controls import OptionControl
 from .coordinator import ViewPowerCoordinator
-from .entity import ViewPowerEntity, device_info_for_data
+from .device_info import device_info_for_data
+from .entity import ViewPowerEntity
 from .shutdown_recommendation import OS_SHUTDOWN_CHOICES
 from .shutdown_settings import with_bat_capacity, with_bat_mode_shutdown_seconds
 
@@ -37,8 +38,17 @@ class ViewPowerNumberDescription(NumberEntityDescription):
     write_fn: Callable[[ViewPowerCoordinator, float], Awaitable[None]]
 
 
+async def _fresh_local(coordinator: ViewPowerCoordinator) -> dict:
+    try:
+        return await coordinator.client.async_get_shutdown_local()
+    except ViewPowerError as err:
+        raise HomeAssistantError(
+            f"Could not read shutdown settings: {err}"
+        ) from err
+
+
 async def _write_shutdown_seconds(coordinator: ViewPowerCoordinator, value: float) -> None:
-    local = coordinator.data.get("raw_shutdown_local") or {}
+    local = await _fresh_local(coordinator)
     fields = with_bat_mode_shutdown_seconds(local, int(value))
     try:
         await coordinator.client.async_update_local_shutdown(fields)
@@ -48,7 +58,7 @@ async def _write_shutdown_seconds(coordinator: ViewPowerCoordinator, value: floa
 
 
 async def _write_low_battery(coordinator: ViewPowerCoordinator, value: float) -> None:
-    local = coordinator.data.get("raw_shutdown_local") or {}
+    local = await _fresh_local(coordinator)
     fields = with_bat_capacity(local, int(value))
     try:
         await coordinator.client.async_update_local_shutdown(fields)
@@ -64,7 +74,6 @@ NUMBERS: tuple[ViewPowerNumberDescription, ...] = (
         key="device_shutdown_time_set",
         translation_key="device_shutdown_time_set",
         native_unit_of_measurement=UnitOfTime.SECONDS,
-        suggested_unit_of_measurement=UnitOfTime.MINUTES,
         device_class=NumberDeviceClass.DURATION,
         native_min_value=0,
         native_max_value=999 * 60,

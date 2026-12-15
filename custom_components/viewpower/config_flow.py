@@ -22,14 +22,16 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import selector
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from . import create_session
 from .client import (
     ViewPowerAuthError,
     ViewPowerClient,
     ViewPowerError,
     ViewPowerNotInitializedError,
     base_url,
+    host_unique_id,
+    normalize_host,
 )
 from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
@@ -116,17 +118,39 @@ OPTIONS_SCHEMA = vol.Schema(
 )
 
 
+def _normalized_user_input(data: Mapping[str, Any]) -> dict[str, Any]:
+    """Copy flow data with a clean host (no scheme/path/port in the field)."""
+    normalized = dict(data)
+    normalized[CONF_HOST] = normalize_host(str(data[CONF_HOST]))
+    return normalized
+
+
+def _host_already_configured(flow: ConfigFlow, host: str) -> bool:
+    """True if any entry matches this host after normalization (legacy unique_ids)."""
+    wanted = host_unique_id(host)
+    for entry in flow._async_current_entries(include_ignore=True):
+        other = entry.data.get(CONF_HOST)
+        if other is not None and host_unique_id(str(other)) == wanted:
+            return True
+    return False
+
+
 async def _async_validate(
     hass: HomeAssistant, data: Mapping[str, Any]
 ) -> dict[str, str]:
     """Log in once and return form errors; an empty dict means success."""
-    client = ViewPowerClient(
-        async_get_clientsession(hass),
-        base_url(
+    try:
+        url = base_url(
             data[CONF_HOST],
             data[CONF_PORT],
             data.get(CONF_PATH, DEFAULT_PATH),
-        ),
+        )
+    except ValueError:
+        return {"base": "cannot_connect"}
+    session = create_session(hass)
+    client = ViewPowerClient(
+        session,
+        url,
         data[CONF_USERNAME],
         data[CONF_PASSWORD],
     )
@@ -138,6 +162,8 @@ async def _async_validate(
         return {"base": "not_initialized"}
     except (ViewPowerError, aiohttp.ClientError, TimeoutError):
         return {"base": "cannot_connect"}
+    finally:
+        session.detach()
     return {}
 
 
@@ -160,14 +186,21 @@ class ViewPowerConfigFlow(ConfigFlow, domain=DOMAIN):
         """Ask for address and account (username + password)."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            await self.async_set_unique_id(user_input[CONF_HOST].lower())
-            self._abort_if_unique_id_configured()
-            errors = await _async_validate(self.hass, user_input)
-            if not errors:
-                return self.async_create_entry(
-                    title=f"ViewPower {user_input[CONF_HOST]}",
-                    data=user_input,
-                )
+            try:
+                user_input = _normalized_user_input(user_input)
+            except ValueError:
+                errors = {"base": "cannot_connect"}
+            else:
+                await self.async_set_unique_id(host_unique_id(user_input[CONF_HOST]))
+                self._abort_if_unique_id_configured()
+                if _host_already_configured(self, user_input[CONF_HOST]):
+                    return self.async_abort(reason="already_configured")
+                errors = await _async_validate(self.hass, user_input)
+                if not errors:
+                    return self.async_create_entry(
+                        title=f"ViewPower {user_input[CONF_HOST]}",
+                        data=user_input,
+                    )
         return self.async_show_form(
             step_id="user",
             data_schema=USER_SCHEMA,

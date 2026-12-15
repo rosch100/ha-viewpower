@@ -15,7 +15,7 @@ Setup requires **username** and **password**. Factory defaults (ViewPower manual
 
 | Field | Default |
 |---|---|
-| Host | — |
+| Host | Hostname, IP, or ViewPower URL (scheme/path stripped) |
 | Port | `15178` |
 | URL path | `/ViewPower` |
 | Username | `Administrator` |
@@ -25,8 +25,8 @@ Setup requires **username** and **password**. Factory defaults (ViewPower manual
 
 | Option | Default | Purpose |
 |---|---|---|
-| Assumed OS shutdown | 3 min | Base duration for the recommendation |
-| Safety margin | 3 min | Added to the assumed OS shutdown |
+| Assumed operating-system shutdown | 3 min | Base duration for the recommendation |
+| Safety margin | 3 min | Added to the assumed OS shutdown duration |
 | Turn off UPS after OS shutdown | on | Maps to `batModeShutdownUps` |
 | Auto-apply shutdown settings | off | Write recommendation on each poll when values differ |
 

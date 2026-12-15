@@ -14,7 +14,11 @@ from homeassistant.exceptions import ServiceValidationError
 
 
 def _coordinator(data: dict[str, Any], *, options: dict[str, Any] | None = None):
-    client = SimpleNamespace(async_update_local_shutdown=AsyncMock())
+    local = dict(data.get("raw_shutdown_local") or {})
+    client = SimpleNamespace(
+        async_update_local_shutdown=AsyncMock(),
+        async_get_shutdown_local=AsyncMock(return_value=local),
+    )
     entry = SimpleNamespace(options=options or {})
     return SimpleNamespace(
         data=data,
@@ -57,6 +61,7 @@ async def test_apply_writes_when_recommendation_ok() -> None:
     }
     coordinator = _coordinator(data)
     await async_apply_recommended_shutdown(coordinator)
+    coordinator.client.async_get_shutdown_local.assert_awaited_once()
     coordinator.client.async_update_local_shutdown.assert_awaited_once()
     fields = coordinator.client.async_update_local_shutdown.await_args.args[0]
     assert fields["batModeShutdownTime"] == "10"

@@ -91,6 +91,10 @@ async def test_update_local_shutdown_and_realtime_ctrl() -> None:
             )
             await client.async_realtime_ctrl("USB2616F549", REALTIME_BUZZER_ON)
             assert state["writes"][0][0] == "shutdown"
+            assert state["writes"][0][1] == {
+                "batModeShutdownTime": "6",
+                "modeShutdown": "0",
+            }
             assert state["writes"][1][1]["type"] == REALTIME_BUZZER_ON
     finally:
         await runner.cleanup()
