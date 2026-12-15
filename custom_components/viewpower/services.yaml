@@ -1,0 +1,23 @@
+apply_recommended_shutdown_settings:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: viewpower
+
+start_battery_test:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: viewpower
+
+stop_battery_test:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: viewpower

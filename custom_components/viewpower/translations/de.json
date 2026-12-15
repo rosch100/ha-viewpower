@@ -1,0 +1,162 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ViewPower verbinden",
+        "description": "Adresse des ViewPower-Webdienstes und Konto. Werksdefaults: Administrator / administrator.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "path": "URL-Pfad",
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "ViewPower neu konfigurieren",
+        "description": "Port, Pfad oder Zugangsdaten ändern.",
+        "data": {
+          "port": "Port",
+          "path": "URL-Pfad",
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "ViewPower erneut anmelden",
+        "description": "Anmeldung für {host} abgelehnt. Benutzername und Passwort erneut eingeben.",
+        "data": {
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zu ViewPower. Host und Port prüfen.",
+      "invalid_auth": "Anmeldung fehlgeschlagen. Benutzername und Passwort prüfen.",
+      "not_initialized": "ViewPower erreichbar, aber nicht initialisiert (keine USV oder Init fehlgeschlagen)."
+    },
+    "abort": {
+      "already_configured": "Dieser ViewPower-Host ist bereits konfiguriert.",
+      "reauth_successful": "Erneute Anmeldung erfolgreich.",
+      "reconfigure_successful": "Neukonfiguration erfolgreich."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Automatische Herunterfahr-Einstellungen",
+        "data": {
+          "auto_apply_shutdown_settings": "Berechnete Herunterfahr-Einstellungen automatisch schreiben",
+          "safety_margin_seconds": "Sicherheitsmarge (Minuten)",
+          "assumed_os_shutdown_seconds": "Angenommene OS-Herunterfahrdauer",
+          "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten"
+        },
+        "data_description": {
+          "auto_apply_shutdown_settings": "Standardmäßig aus. Wenn aktiv, werden abweichende berechnete Einstellungen bei jeder Abfrage geschrieben.",
+          "safety_margin_seconds": "Wird zur angenommenen OS-Dauer addiert. Standard: 3 Minuten.",
+          "assumed_os_shutdown_seconds": "Wie lange das Betriebssystem zum Herunterfahren braucht. Zusammen mit der Marge ergibt sich die benötigte Herunterfahrzeit. Standard: 3 Minuten.",
+          "turn_off_ups_after_os_shutdown": "USV nach dem OS-Shutdown abschalten (batModeShutdownUps)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "os_shutdown_source": {
+      "options": {
+        "60": "1 Min.",
+        "120": "2 Min.",
+        "180": "3 Min.",
+        "300": "5 Min.",
+        "600": "10 Min.",
+        "900": "15 Min.",
+        "1200": "20 Min.",
+        "1500": "25 Min.",
+        "1800": "30 Min.",
+        "2700": "45 Min.",
+        "3600": "60 Min."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ups_state": { "name": "USV-Zustand" },
+      "input_voltage": { "name": "Eingangsspannung" },
+      "input_frequency": { "name": "Eingangsfrequenz" },
+      "output_voltage": { "name": "Ausgangsspannung" },
+      "output_frequency": { "name": "Ausgangsfrequenz" },
+      "output_load": { "name": "Ausgangslast" },
+      "output_current": { "name": "Ausgangsstrom" },
+      "battery_capacity": { "name": "Batteriekapazität" },
+      "battery_voltage": { "name": "Batteriespannung" },
+      "battery_runtime": { "name": "Batterielaufzeit" },
+      "recommended_shutdown_time": { "name": "Empfohlene Herunterfahrzeit" },
+      "battery_reserve": { "name": "Batteriereserve" },
+      "device_shutdown_time": { "name": "Geräte-Herunterfahrzeit" },
+      "low_battery_threshold": { "name": "Schwelle niedrige Batterie" },
+      "warning_count": { "name": "Anzahl Warnungen" },
+      "input_rating_voltage": { "name": "Nenn-Eingangsspannung" },
+      "output_rating_voltage": { "name": "Nenn-Ausgangsspannung" },
+      "output_rating_frequency": { "name": "Nenn-Ausgangsfrequenz" },
+      "over_temperature_value": { "name": "Übertemperatur-Schwelle" },
+      "firmware_version": { "name": "Firmware-Version" },
+      "product_sn": { "name": "Produkt-Seriennummer" },
+      "recommendation_problem": { "name": "Empfehlungsproblem" }
+    },
+    "binary_sensor": {
+      "bypass_active": { "name": "Bypass aktiv" },
+      "buzzer_ctrl": { "name": "Summer aktiv" },
+      "charge_on": { "name": "Lädt" },
+      "turn_on_ups": { "name": "USV nach Shutdown einschalten" },
+      "over_temperature_shutdown": { "name": "Übertemperatur-Abschaltung" },
+      "can_battery_test": { "name": "Batterietest verfügbar" }
+    },
+    "switch": {
+      "buzzer": { "name": "Summer" },
+      "auto_apply_shutdown_settings": { "name": "Herunterfahr-Einstellungen automatisch schreiben" },
+      "turn_off_ups": { "name": "USV nach OS-Shutdown abschalten" }
+    },
+    "number": {
+      "device_shutdown_time_set": { "name": "Geräte-Herunterfahrzeit" },
+      "low_battery_threshold_set": { "name": "Schwelle niedrige Batterie" },
+      "safety_margin": { "name": "Sicherheitsmarge" }
+    },
+    "button": {
+      "start_battery_test": { "name": "Batterietest starten" },
+      "stop_battery_test": { "name": "Batterietest stoppen" },
+      "apply_recommended_shutdown_settings": { "name": "Empfohlene Herunterfahr-Einstellungen anwenden" }
+    }
+  },
+  "services": {
+    "apply_recommended_shutdown_settings": {
+      "name": "Berechnete Herunterfahr-Einstellungen anwenden",
+      "description": "Schreibt die berechneten Herunterfahr-Einstellungen nach Prüfung der Messwerte nach ViewPower.",
+      "fields": {
+        "entry_id": {
+          "name": "Config-Eintrag",
+          "description": "Der Integrationseintrag, dessen USV die Einstellungen erhält."
+        }
+      }
+    },
+    "start_battery_test": {
+      "name": "Batterietest starten",
+      "description": "Startet den USV-Batterieselbsttest (realTimeCtrl secondsTestStart).",
+      "fields": {
+        "entry_id": {
+          "name": "Config-Eintrag",
+          "description": "Der Integrationseintrag, dessen USV den Batterietest ausführt."
+        }
+      }
+    },
+    "stop_battery_test": {
+      "name": "Batterietest stoppen",
+      "description": "Bricht einen laufenden Batterieselbsttest ab (realTimeCtrl secondsTestCancel).",
+      "fields": {
+        "entry_id": {
+          "name": "Config-Eintrag",
+          "description": "Der Integrationseintrag, dessen USV den Batterietest stoppen soll."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+"""ViewPower services."""
+
+from __future__ import annotations
+
+import voluptuous as vol
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import config_validation as cv
+
+from .actions import (
+    async_apply_recommended_shutdown,
+    async_start_battery_test,
+    async_stop_battery_test,
+)
+from .const import (
+    DOMAIN,
+    SERVICE_APPLY_RECOMMENDED,
+    SERVICE_START_BATTERY_TEST,
+    SERVICE_STOP_BATTERY_TEST,
+)
+from .coordinator import ViewPowerCoordinator
+
+ATTR_ENTRY_ID = "entry_id"
+SERVICE_SCHEMA = vol.Schema({vol.Required(ATTR_ENTRY_ID): cv.string})
+
+
+def _loaded_entry(
+    hass: HomeAssistant, entry_id: str
+) -> ConfigEntry[ViewPowerCoordinator]:
+    """Return a loaded ViewPower entry, or explain why there is none."""
+    entry = hass.config_entries.async_get_entry(entry_id)
+    if entry is None or entry.domain != DOMAIN:
+        raise ServiceValidationError(f"No ViewPower entry with id {entry_id}")
+    if entry.state is not ConfigEntryState.LOADED or entry.runtime_data is None:
+        raise ServiceValidationError(f"ViewPower entry {entry_id} is not loaded")
+    return entry
+
+
+async def _apply(hass: HomeAssistant, call: ServiceCall) -> None:
+    entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
+    await async_apply_recommended_shutdown(entry.runtime_data, refresh=True)
+
+
+async def _battery_start(hass: HomeAssistant, call: ServiceCall) -> None:
+    entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
+    await async_start_battery_test(entry.runtime_data)
+
+
+async def _battery_stop(hass: HomeAssistant, call: ServiceCall) -> None:
+    entry = _loaded_entry(hass, call.data[ATTR_ENTRY_ID])
+    await async_stop_battery_test(entry.runtime_data)
+
+
+@callback
+def async_register_services(hass: HomeAssistant) -> None:
+    """Register ViewPower domain services once."""
+    if hass.services.has_service(DOMAIN, SERVICE_APPLY_RECOMMENDED):
+        return
+    for service, handler in (
+        (SERVICE_APPLY_RECOMMENDED, _apply),
+        (SERVICE_START_BATTERY_TEST, _battery_start),
+        (SERVICE_STOP_BATTERY_TEST, _battery_stop),
+    ):
+        hass.services.async_register(
+            DOMAIN, service, handler, schema=SERVICE_SCHEMA
+        )

@@ -1,0 +1,41 @@
+# ViewPower for Home Assistant
+
+Sensors and controls for UPS devices managed by **ViewPower** / **ViewPowerHTML** (HTTP on port 15178).
+
+Setup requires **username** and **password**. Factory defaults (ViewPower manual): user `Administrator`, password `administrator`. The client logs in like the ViewPower web UI, keeps a session cookie, and re-authenticates on `nologin`.
+
+> German: [README.de.md](README.de.md)
+
+## Requirements
+
+- ViewPowerHTML with a connected UPS (`isInitialized` → `SYSTEM_INITIALIZED`)
+- Network access to `http://{host}:15178/ViewPower`
+
+## Configuration
+
+| Field | Default |
+|---|---|
+| Host | — |
+| Port | `15178` |
+| URL path | `/ViewPower` |
+| Username | `Administrator` |
+| Password | `administrator` |
+
+### Options
+
+| Option | Default | Purpose |
+|---|---|---|
+| Assumed OS shutdown | 3 min | Base duration for the recommendation |
+| Safety margin | 3 min | Added to the assumed OS shutdown |
+| Turn off UPS after OS shutdown | on | Maps to `batModeShutdownUps` |
+| Auto-apply shutdown settings | off | Write recommendation on each poll when values differ |
+
+## Supported vs. not available
+
+**Supported (entities / services):** monitor voltages/load/battery/runtime, bypass, buzzer switch, charge/over-temp flags, warning count, UPS info ratings, shutdown time and low-battery threshold (read + write), safety-margin number, recommended shutdown time / battery reserve, battery test start/stop, apply recommended shutdown settings, diagnostics download.
+
+**Not available (no ViewPower Struts API):** command-file test, runtime estimation, energy/CO₂, connected equipment, scheduled shutdowns, OS-shutdown ping measurement.
+
+## Platforms
+
+`sensor`, `binary_sensor`, `switch`, `number`, `button` — plus domain services and an options flow.

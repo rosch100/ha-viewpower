@@ -1,0 +1,15 @@
+{
+  "domain": "viewpower",
+  "name": "ViewPower",
+  "codeowners": [
+    "@rosch100"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/rosch100/ha-viewpower",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/rosch100/ha-viewpower/issues",
+  "requirements": [],
+  "version": "0.2.0"
+}
