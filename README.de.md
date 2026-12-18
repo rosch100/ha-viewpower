@@ -32,3 +32,13 @@ Die Einrichtung verlangt **Benutzername** und **Passwort**. Werkseinstellungen l
 ## Plattformen
 
 `sensor`, `binary_sensor`, `switch`, `number`, `button` — plus Domain-Dienste und Options-Flow.
+
+## Installation
+
+1. In HACS nach **ViewPower** suchen und aus dem Standardkatalog installieren.
+2. Home Assistant neu starten.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** **ViewPower** wählen.
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=viewpower)
+
+Falls die Integration noch nicht gelistet ist (oder du dieses Repo bevorzugst), füge dieses Repository in HACS als benutzerdefiniertes Repository hinzu (Kategorie: Integration), installiere dann **ViewPower** und starte neu.
