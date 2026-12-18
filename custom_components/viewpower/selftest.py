@@ -15,6 +15,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
+from .values import parse_bool
 
 SELFTEST_STORAGE_VERSION: Final = 1
 
@@ -55,7 +56,7 @@ def on_mains(data: dict[str, Any]) -> bool:
 
 def can_run_battery_test(data: dict[str, Any]) -> bool:
     """True when ViewPower reports that a battery test can be started."""
-    return bool(data.get("can_battery_test"))
+    return parse_bool(data.get("can_battery_test")) is True
 
 
 def selftest_due(state: dict[str, Any], interval: timedelta) -> bool:

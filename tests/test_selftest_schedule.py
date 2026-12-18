@@ -85,7 +85,9 @@ def test_on_mains_requires_positive_input_voltage() -> None:
 def test_can_run_battery_test_is_truthy() -> None:
     assert can_run_battery_test({"can_battery_test": True}) is True
     assert can_run_battery_test({"can_battery_test": 1}) is True
+    assert can_run_battery_test({"can_battery_test": "true"}) is True
     assert can_run_battery_test({"can_battery_test": False}) is False
+    assert can_run_battery_test({"can_battery_test": "false"}) is False
     assert can_run_battery_test({"can_battery_test": None}) is False
     assert can_run_battery_test({}) is False
 
