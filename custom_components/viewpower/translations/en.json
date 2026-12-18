@@ -53,7 +53,7 @@
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down"
         },
         "data_description": {
-          "auto_apply_shutdown_settings": "Off by default. When enabled, differing calculated shutdown settings are written to ViewPower on each poll.",
+          "auto_apply_shutdown_settings": "Off by default. When enabled, differing calculated shutdown settings are written to ViewPower on each poll. You can always write them with the admin service apply_recommended_shutdown_settings.",
           "safety_margin_seconds": "Added to the assumed operating-system shutdown time. Default: 3 minutes.",
           "assumed_os_shutdown_seconds": "How long the operating system needs to shut down. Together with the safety margin this becomes the required shutdown time. Default: 3 minutes.",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down."

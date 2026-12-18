@@ -53,7 +53,7 @@
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten"
         },
         "data_description": {
-          "auto_apply_shutdown_settings": "Standardmäßig aus. Wenn aktiv, werden abweichende berechnete Einstellungen bei jeder Abfrage nach ViewPower geschrieben.",
+          "auto_apply_shutdown_settings": "Standardmäßig aus. Wenn aktiv, werden abweichende berechnete Einstellungen bei jeder Abfrage nach ViewPower geschrieben. Du kannst sie jederzeit mit dem Admin-Dienst apply_recommended_shutdown_settings schreiben.",
           "safety_margin_seconds": "Wird zur angenommenen Betriebssystem-Dauer addiert. Standard: 3 Minuten.",
           "assumed_os_shutdown_seconds": "Wie lange das Betriebssystem zum Herunterfahren braucht. Zusammen mit dem Zuschlag ergibt sich die benötigte Herunterfahrzeit. Standard: 3 Minuten.",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten."

@@ -39,7 +39,6 @@ from .const import (
     CONF_PATH,
     CONF_SAFETY_MARGIN,
     CONF_TURN_OFF_UPS,
-    DEFAULT_PASSWORD,
     DEFAULT_PATH,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
@@ -59,14 +58,14 @@ USER_SCHEMA = vol.Schema(
         vol.Optional(CONF_PORT, default=DEFAULT_PORT): cv.port,
         vol.Optional(CONF_PATH, default=DEFAULT_PATH): cv.string,
         vol.Required(CONF_USERNAME, default=DEFAULT_USERNAME): cv.string,
-        vol.Required(CONF_PASSWORD, default=DEFAULT_PASSWORD): _PASSWORD_SELECTOR,
+        vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
     }
 )
 
 REAUTH_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_USERNAME, default=DEFAULT_USERNAME): cv.string,
-        vol.Required(CONF_PASSWORD, default=DEFAULT_PASSWORD): _PASSWORD_SELECTOR,
+        vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
     }
 )
 
@@ -75,7 +74,7 @@ RECONFIGURE_SCHEMA = vol.Schema(
         vol.Optional(CONF_PORT, default=DEFAULT_PORT): cv.port,
         vol.Optional(CONF_PATH, default=DEFAULT_PATH): cv.string,
         vol.Required(CONF_USERNAME, default=DEFAULT_USERNAME): cv.string,
-        vol.Required(CONF_PASSWORD, default=DEFAULT_PASSWORD): _PASSWORD_SELECTOR,
+        vol.Required(CONF_PASSWORD): _PASSWORD_SELECTOR,
     }
 )
 
