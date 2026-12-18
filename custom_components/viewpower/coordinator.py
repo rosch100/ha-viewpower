@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import Any
@@ -21,6 +22,17 @@ from .const import (
     options_with_defaults,
 )
 from .device_info import device_info_for_data
+from .os_shutdown_measure import (
+    async_complete_guided_if_pending,
+    async_load_measurement_state,
+    async_mark_guided_pending,
+    async_progress_ping_measurement,
+    async_start_ping_measurement,
+    async_try_record_from_host_logs,
+    measurement_sensor_values,
+    os_shutdown_store,
+)
+from .os_shutdown_measurement import empty_measurement_state
 from .shutdown_calibration import ProblemLog, RetryBackoff
 from .shutdown_recommendation import recommendation
 from .shutdown_settings import (
@@ -60,6 +72,11 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.entry = entry
         self._write_backoff = RetryBackoff(time.monotonic)
         self._problems = ProblemLog(_LOGGER)
+        self._os_shutdown_store = os_shutdown_store(hass, entry.entry_id)
+        self._os_shutdown_state: dict[str, Any] | None = None
+        self._os_shutdown_logs_checked = False
+        # One measurement update at a time: poll and start share this lock.
+        self._os_shutdown_lock = asyncio.Lock()
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -192,6 +209,13 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "buy_ups_pn": text_or_none(buy.get("upspn")),
         }
 
+        try:
+            measurement = await self._async_refresh_os_shutdown_measurement()
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("OS shutdown measurement refresh failed: %s", err)
+            measurement = self._os_shutdown_state or empty_measurement_state()
+        data.update(measurement_sensor_values(measurement))
+
         rec = recommendation(data, options_with_defaults(self.entry.options))
         data["recommended_shutdown_time"] = rec.shutdown_time
         data["battery_reserve"] = rec.battery_reserve
@@ -264,3 +288,57 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             recommended,
             want_off,
         )
+
+    async def _async_load_os_shutdown_state(self) -> dict[str, Any]:
+        if self._os_shutdown_state is None:
+            self._os_shutdown_state = await async_load_measurement_state(
+                self._os_shutdown_store
+            )
+        return self._os_shutdown_state
+
+    async def _async_refresh_os_shutdown_measurement(self) -> dict[str, Any]:
+        """Load measurement; on HassOS try host logs once or when a guided run is pending."""
+        async with self._os_shutdown_lock:
+            state = await self._async_load_os_shutdown_state()
+            if state.get("pending") and state.get("ping_target"):
+                state = await async_progress_ping_measurement(
+                    self._os_shutdown_store, state
+                )
+                self._os_shutdown_state = state
+                return state
+            state = await async_complete_guided_if_pending(
+                self.hass,
+                self._os_shutdown_store,
+                state,
+                source="custom.viewpower",
+            )
+            self._os_shutdown_state = state
+            if state.get("seconds") is not None and not state.get("pending"):
+                return state
+            if self._os_shutdown_logs_checked and not state.get("pending"):
+                return state
+            updated = await async_try_record_from_host_logs(
+                self.hass,
+                self._os_shutdown_store,
+                state,
+                source="custom.viewpower",
+            )
+            self._os_shutdown_logs_checked = True
+            self._os_shutdown_state = updated
+            return updated
+
+    async def async_start_os_shutdown_measurement(
+        self, *, ping_target: str | None = None
+    ) -> None:
+        """Start a guided measurement or arm a ping observer (progressed on polls)."""
+        async with self._os_shutdown_lock:
+            state = await self._async_load_os_shutdown_state()
+            if ping_target:
+                self._os_shutdown_state = await async_start_ping_measurement(
+                    self._os_shutdown_store, state, ping_target
+                )
+                return
+            self._os_shutdown_state = await async_mark_guided_pending(
+                self._os_shutdown_store, state
+            )
+            self._os_shutdown_logs_checked = False

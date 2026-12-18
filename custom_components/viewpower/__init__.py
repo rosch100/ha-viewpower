@@ -28,12 +28,14 @@ from .client import (
 )
 from .const import CONF_PATH, DEFAULT_PATH, DOMAIN
 from .coordinator import ViewPowerCoordinator
+from .os_shutdown_measure import os_shutdown_store
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.NUMBER,
+    Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
 ]
@@ -163,3 +165,8 @@ async def _async_options_updated(
 async def async_unload_entry(hass: HomeAssistant, entry: ViewPowerConfigEntry) -> bool:
     """Unload a ViewPower config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ViewPowerConfigEntry) -> None:
+    """Remove persisted OS shutdown measurement store when the entry is deleted."""
+    await os_shutdown_store(hass, entry.entry_id).async_remove()

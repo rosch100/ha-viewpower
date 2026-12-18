@@ -13,7 +13,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import ViewPowerConfigEntry
 from .actions import (
     async_apply_recommended_shutdown,
+    async_report_tested_device,
     async_start_battery_test,
+    async_start_os_shutdown_measurement,
     async_stop_battery_test,
 )
 from .coordinator import ViewPowerCoordinator
@@ -47,6 +49,18 @@ BUTTONS: tuple[ViewPowerButtonDescription, ...] = (
         press=lambda coordinator: async_apply_recommended_shutdown(
             coordinator, refresh=True
         ),
+    ),
+    ViewPowerButtonDescription(
+        key="start_os_shutdown_measurement",
+        translation_key="start_os_shutdown_measurement",
+        entity_category=EntityCategory.CONFIG,
+        press=async_start_os_shutdown_measurement,
+    ),
+    ViewPowerButtonDescription(
+        key="report_tested_device",
+        translation_key="report_tested_device",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        press=async_report_tested_device,
     ),
 )
 
