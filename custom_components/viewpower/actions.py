@@ -9,7 +9,6 @@ from .const import (
     CONF_PING_TARGET,
     CONF_TURN_OFF_UPS,
     REALTIME_BATTERY_TEST_CANCEL,
-    REALTIME_BATTERY_TEST_START,
     options_with_defaults,
 )
 from .coordinator import ViewPowerCoordinator
@@ -19,10 +18,9 @@ from .tested_device_report import publish_tested_device_report
 
 
 async def async_start_battery_test(coordinator: ViewPowerCoordinator) -> None:
-    """Start the UPS battery self-test."""
-    port = str(coordinator.data.get("port_name") or "")
+    """Start the UPS battery self-test and record the schedule timestamp."""
     try:
-        await coordinator.client.async_realtime_ctrl(port, REALTIME_BATTERY_TEST_START)
+        await coordinator.async_run_selftest()
     except ViewPowerError as err:
         raise HomeAssistantError(f"Battery test failed: {err}") from err
     await coordinator.async_request_refresh()

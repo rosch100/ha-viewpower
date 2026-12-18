@@ -14,6 +14,7 @@ from . import ViewPowerConfigEntry
 from .client import ViewPowerError
 from .const import (
     CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
+    CONF_ENABLE_SCHEDULED_SELFTEST,
     CONF_TURN_OFF_UPS,
     REALTIME_BUZZER_OFF,
     REALTIME_BUZZER_ON,
@@ -54,6 +55,12 @@ async def async_setup_entry(
                 info,
                 CONF_TURN_OFF_UPS,
                 "turn_off_ups",
+            ),
+            OptionSwitch(
+                entry,
+                info,
+                CONF_ENABLE_SCHEDULED_SELFTEST,
+                "enable_scheduled_selftest",
             ),
         ]
     )

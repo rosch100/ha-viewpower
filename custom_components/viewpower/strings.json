@@ -51,6 +51,8 @@
           "safety_margin_seconds": "Safety margin (minutes)",
           "assumed_os_shutdown_seconds": "Assumed operating-system shutdown duration",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down",
+          "enable_scheduled_selftest": "Run scheduled battery self tests",
+          "selftest_interval_days": "Battery self test interval (days)",
           "os_shutdown_ping_target": "Ping target for OS shutdown measurement"
         },
         "data_description": {
@@ -58,6 +60,8 @@
           "safety_margin_seconds": "Added to the assumed operating-system shutdown time. Default: 3 minutes.",
           "assumed_os_shutdown_seconds": "How long the operating system needs to shut down. Choose From measurement to use a measured value. Together with the safety margin this becomes the required shutdown time. Default: 3 minutes.",
           "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down.",
+          "enable_scheduled_selftest": "Off by default. When enabled, the battery self test runs automatically on the interval below. You can always run it with the button or the admin service start_battery_test.",
+          "selftest_interval_days": "Used only when scheduled self tests are enabled. Default: 30 days, between 1 and 365. The test runs only while mains power is present and ViewPower reports that a battery test is available.",
           "os_shutdown_ping_target": "Optional. When set, Start OS shutdown measurement pings this host until unreachable. Leave empty for guided/HassOS journal measurement."
         }
       }
@@ -118,12 +122,14 @@
     "switch": {
       "buzzer": { "name": "Buzzer" },
       "auto_apply_shutdown_settings": { "name": "Write calculated shutdown settings automatically" },
+      "enable_scheduled_selftest": { "name": "Run scheduled battery self tests" },
       "turn_off_ups": { "name": "Switch off UPS after operating-system shutdown" }
     },
     "number": {
       "device_shutdown_time_set": { "name": "Required shutdown time (UPS)" },
       "low_battery_threshold_set": { "name": "Low battery threshold" },
-      "safety_margin": { "name": "Safety margin" }
+      "safety_margin": { "name": "Safety margin" },
+      "selftest_interval": { "name": "Battery self test interval" }
     },
     "select": {
       "assumed_os_shutdown": {

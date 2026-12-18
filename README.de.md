@@ -22,11 +22,13 @@ Die Einrichtung verlangt **Benutzername** und **Passwort**. Werkseinstellungen l
 | Sicherheitszuschlag | 3 Min. | Addiert zur Betriebssystem-Dauer |
 | USV nach dem Herunterfahren des Betriebssystems abschalten | an | Entspricht `batModeShutdownUps` |
 | Einstellungen automatisch schreiben | aus | Empfehlung bei Abweichung je Poll schreiben |
+| Geplante Batterie-Selbsttests ausführen | aus | Opt-in: Batterie-Selbsttest automatisch im Intervall unten (Netz + `canBatteryTest`) |
+| Intervall des Batterie-Selbsttests (Tage) | 30 | Nur wirksam, wenn geplante Selbsttests aktiviert sind (1–365) |
 | Ping-Ziel für Betriebssystem-Abschaltzeit-Messung | (leer) | Optionaler Host für den Ping-Beobachter; leer lassen für geführte/HassOS-Messung |
 
 ## Unterstützt vs. nicht verfügbar
 
-**Unterstützt:** Monitor (Spannung/Last/Batterie/Laufzeit), Bypass, Summer-Schalter, Lade-/Übertemperatur-Flags, Warnungsanzahl, USV-Ratings, Herunterfahrzeit und Schwelle schwache Batterie (lesen + schreiben), Sicherheitszuschlag, Select für angenommene OS-Dauer (feste Werte oder Messung), Sensor gemessene OS-Abschaltzeit, empfohlene Herunterfahrzeit / Restlaufzeitreserve, Batterie-Selbsttest Start/Stop, empfohlene Einstellungen übernehmen, Betriebssystem-Abschaltzeit messen (geführt, HassOS-Host-Logs oder optionaler Ping), getestetes Gerät melden, Diagnostik-Download.
+**Unterstützt:** Monitor (Spannung/Last/Batterie/Laufzeit), Bypass, Summer-Schalter, Lade-/Übertemperatur-Flags, Warnungsanzahl, USV-Ratings, Herunterfahrzeit und Schwelle schwache Batterie (lesen + schreiben), Sicherheitszuschlag, Select für angenommene OS-Dauer (feste Werte oder Messung), Sensor gemessene OS-Abschaltzeit, empfohlene Herunterfahrzeit / Restlaufzeitreserve, Batterie-Selbsttest Start/Stop (geplant opt-in), empfohlene Einstellungen übernehmen, Betriebssystem-Abschaltzeit messen (geführt, HassOS-Host-Logs oder optionaler Ping), getestetes Gerät melden, Diagnostik-Download.
 
 **Nicht verfügbar (keine Struts-API):** Befehlsdatei-Test, Laufzeitschätzung, Energie/CO₂, Connected Equipment, geplante Shutdowns.
 
@@ -40,7 +42,7 @@ Die Einrichtung verlangt **Benutzername** und **Passwort**. Werkseinstellungen l
 |---|---|
 | `viewpower.apply_recommended_shutdown_settings` | Schreibt die berechnete Herunterfahrzeit und „USV nach OS-Abschaltung ausschalten“. Schreibt nichts, wenn die Empfehlung ein Problem meldet (z. B. Messung gewählt, aber noch kein Messwert). |
 | `viewpower.start_os_shutdown_measurement` | Startet eine geführte Betriebssystem-Abschaltzeit-Messung oder pinged das konfigurierte Ziel bis unerreichbar. Unter Home Assistant OS werden Host-Logs des vorherigen Boots genutzt, wenn verfügbar. Button: **Betriebssystem-Abschaltzeit messen**. |
-| `viewpower.start_battery_test` / `viewpower.stop_battery_test` | Batterie-Selbsttest starten oder abbrechen. |
+| `viewpower.start_battery_test` / `viewpower.stop_battery_test` | Batterie-Selbsttest starten oder abbrechen. Geplante Läufe sind opt-in (siehe Optionen). |
 | `viewpower.report_tested_device` | Erzeugt eine Benachrichtigung mit vorausgefülltem GitHub-Issue-Formular für die Geräteliste. Es wird nichts automatisch hochgeladen. Button: **Getestetes Gerät melden**. |
 
 ## Installation
