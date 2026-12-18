@@ -42,9 +42,9 @@ async def async_start_os_shutdown_measurement(
     coordinator: ViewPowerCoordinator,
 ) -> None:
     """Start guided OS shutdown measurement, or ping when a target is configured."""
-    ping_target = options_with_defaults(coordinator.entry.options).get(
-        CONF_PING_TARGET
-    ) or None
+    ping_target = (
+        options_with_defaults(coordinator.entry.options).get(CONF_PING_TARGET) or None
+    )
     if isinstance(ping_target, str):
         ping_target = ping_target.strip() or None
     try:

@@ -36,9 +36,7 @@ def test_options_accept_measured_and_empty_ping() -> None:
 
 
 def test_options_accept_valid_ping_target() -> None:
-    result = OPTIONS_SCHEMA(
-        _base_options(**{CONF_PING_TARGET: "192.168.1.50"})
-    )
+    result = OPTIONS_SCHEMA(_base_options(**{CONF_PING_TARGET: "192.168.1.50"}))
     assert result[CONF_PING_TARGET] == "192.168.1.50"
 
 
