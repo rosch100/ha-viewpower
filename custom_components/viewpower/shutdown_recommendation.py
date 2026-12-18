@@ -8,10 +8,12 @@ from typing import Any, Final
 from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
     CONF_SAFETY_MARGIN,
+    DEFAULT_ASSUMED_OS_SHUTDOWN,
+    OS_SHUTDOWN_MEASURED,
     SECONDS_PER_MINUTE,
     options_with_defaults,
 )
-from .shutdown_calibration import choice_at_least
+from .shutdown_calibration import choice_at_least, os_shutdown_seconds
 
 # ViewPower batModeShutdownTime is free-form minutes; expose second choices for HA UX.
 OS_SHUTDOWN_CHOICES: Final[tuple[int, ...]] = (
@@ -55,12 +57,45 @@ def battery_reserve_seconds(
     )
 
 
+def _assumed_os_seconds(
+    data: dict[str, Any], options: dict[str, Any]
+) -> tuple[int, str]:
+    """Resolve assumed OS shutdown seconds and source from options and measurement."""
+    option = options[CONF_ASSUMED_OS_SHUTDOWN]
+    if option == OS_SHUTDOWN_MEASURED:
+        measured_raw = data.get("measured_os_shutdown_seconds")
+        measured = int(measured_raw) if measured_raw is not None else None
+        return os_shutdown_seconds(
+            None,
+            None,
+            OS_SHUTDOWN_CHOICES,
+            DEFAULT_ASSUMED_OS_SHUTDOWN,
+            measured=measured,
+        )
+    return os_shutdown_seconds(
+        int(option),
+        None,
+        OS_SHUTDOWN_CHOICES,
+        DEFAULT_ASSUMED_OS_SHUTDOWN,
+    )
+
+
 def recommendation(
     data: dict[str, Any], options: dict[str, Any] | None
 ) -> Recommendation:
     """Compute recommended shutdown seconds and battery reserve from coordinator data."""
     opts = options_with_defaults(options)
-    os_seconds = int(opts[CONF_ASSUMED_OS_SHUTDOWN])
+    os_seconds, source = _assumed_os_seconds(data, opts)
+    if opts[CONF_ASSUMED_OS_SHUTDOWN] == OS_SHUTDOWN_MEASURED and source == "default":
+        return Recommendation(
+            shutdown_time=None,
+            battery_reserve=None,
+            problem=(
+                "No measured OS shutdown time is available yet; "
+                "run Start OS shutdown measurement or choose a fixed duration"
+            ),
+        )
+
     required = os_seconds + int(opts[CONF_SAFETY_MARGIN])
     shutdown_time = choice_at_least(required, OS_SHUTDOWN_CHOICES)
     if shutdown_time is None:

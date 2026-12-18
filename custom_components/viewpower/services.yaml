@@ -21,3 +21,19 @@ stop_battery_test:
       selector:
         config_entry:
           integration: viewpower
+
+start_os_shutdown_measurement:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: viewpower
+
+report_tested_device:
+  fields:
+    entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: viewpower

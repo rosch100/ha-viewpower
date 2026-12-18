@@ -50,13 +50,15 @@
           "auto_apply_shutdown_settings": "Write calculated shutdown settings automatically",
           "safety_margin_seconds": "Safety margin (minutes)",
           "assumed_os_shutdown_seconds": "Assumed operating-system shutdown duration",
-          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down"
+          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down",
+          "os_shutdown_ping_target": "Ping target for OS shutdown measurement"
         },
         "data_description": {
           "auto_apply_shutdown_settings": "Off by default. When enabled, differing calculated shutdown settings are written to ViewPower on each poll. You can always write them with the admin service apply_recommended_shutdown_settings.",
           "safety_margin_seconds": "Added to the assumed operating-system shutdown time. Default: 3 minutes.",
-          "assumed_os_shutdown_seconds": "How long the operating system needs to shut down. Together with the safety margin this becomes the required shutdown time. Default: 3 minutes.",
-          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down."
+          "assumed_os_shutdown_seconds": "How long the operating system needs to shut down. Choose From measurement to use a measured value. Together with the safety margin this becomes the required shutdown time. Default: 3 minutes.",
+          "turn_off_ups_after_os_shutdown": "Switch off the UPS after the operating system has shut down.",
+          "os_shutdown_ping_target": "Optional. When set, Start OS shutdown measurement pings this host until unreachable. Leave empty for guided/HassOS journal measurement."
         }
       }
     }
@@ -64,6 +66,7 @@
   "selector": {
     "os_shutdown_source": {
       "options": {
+        "measured": "From measurement",
         "60": "1 min",
         "120": "2 min",
         "180": "3 min",
@@ -93,6 +96,7 @@
       "recommended_shutdown_time": { "name": "Recommended shutdown time" },
       "battery_reserve": { "name": "Runtime reserve until threshold" },
       "device_shutdown_time": { "name": "Required shutdown time (UPS)" },
+      "measured_os_shutdown_seconds": { "name": "Measured OS shutdown time" },
       "low_battery_threshold": { "name": "Low battery threshold" },
       "warning_count": { "name": "Warning count" },
       "input_rating_voltage": { "name": "Rated input voltage" },
@@ -121,10 +125,31 @@
       "low_battery_threshold_set": { "name": "Low battery threshold" },
       "safety_margin": { "name": "Safety margin" }
     },
+    "select": {
+      "assumed_os_shutdown": {
+        "name": "Assumed OS shutdown duration",
+        "state": {
+          "measured": "From measurement",
+          "60": "1 min",
+          "120": "2 min",
+          "180": "3 min",
+          "300": "5 min",
+          "600": "10 min",
+          "900": "15 min",
+          "1200": "20 min",
+          "1500": "25 min",
+          "1800": "30 min",
+          "2700": "45 min",
+          "3600": "60 min"
+        }
+      }
+    },
     "button": {
       "start_battery_test": { "name": "Start battery self-test" },
       "stop_battery_test": { "name": "Stop battery self-test" },
-      "apply_recommended_shutdown_settings": { "name": "Apply recommended shutdown settings" }
+      "apply_recommended_shutdown_settings": { "name": "Apply recommended shutdown settings" },
+      "start_os_shutdown_measurement": { "name": "Start OS shutdown measurement" },
+      "report_tested_device": { "name": "Report tested device" }
     }
   },
   "services": {
@@ -155,6 +180,26 @@
         "entry_id": {
           "name": "Config entry",
           "description": "The integration entry whose UPS should stop the self-test."
+        }
+      }
+    },
+    "start_os_shutdown_measurement": {
+      "name": "Start OS shutdown measurement",
+      "description": "On HassOS, host logs of the previous boot are used when available. Otherwise starts a guided measurement, or pings the configured target until unreachable.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "The integration entry that stores the measured OS shutdown time."
+        }
+      }
+    },
+    "report_tested_device": {
+      "name": "Report tested device",
+      "description": "Creates a notification with a prefilled GitHub issue form for the supported-devices list. Nothing is uploaded automatically.",
+      "fields": {
+        "entry_id": {
+          "name": "Config entry",
+          "description": "The integration entry whose UPS model is reported."
         }
       }
     }

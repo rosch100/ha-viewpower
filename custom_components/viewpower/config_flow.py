@@ -37,15 +37,18 @@ from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
     CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
     CONF_PATH,
+    CONF_PING_TARGET,
     CONF_SAFETY_MARGIN,
     CONF_TURN_OFF_UPS,
     DEFAULT_PATH,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
+    OS_SHUTDOWN_MEASURED,
     SECONDS_PER_MINUTE,
     options_with_defaults,
 )
+from .os_shutdown_measurement import is_valid_ping_target
 from .shutdown_recommendation import OS_SHUTDOWN_CHOICES
 
 _PASSWORD_SELECTOR = selector.TextSelector(
@@ -81,19 +84,32 @@ RECONFIGURE_SCHEMA = vol.Schema(
 _MAX_SAFETY_MARGIN_MINUTES = OS_SHUTDOWN_CHOICES[-1] // SECONDS_PER_MINUTE
 
 _OS_SHUTDOWN_OPTIONS = [
-    selector.SelectOptionDict(
-        value=str(choice), label=f"{choice // SECONDS_PER_MINUTE} min"
-    )
-    for choice in OS_SHUTDOWN_CHOICES
+    selector.SelectOptionDict(value=OS_SHUTDOWN_MEASURED, label=OS_SHUTDOWN_MEASURED),
+    *(
+        selector.SelectOptionDict(
+            value=str(choice), label=f"{choice // SECONDS_PER_MINUTE} min"
+        )
+        for choice in OS_SHUTDOWN_CHOICES
+    ),
 ]
 
 
-def _os_shutdown_option(value: Any) -> int:
-    """Return a valid assumed OS shutdown duration in seconds."""
+def _os_shutdown_option(value: Any) -> int | str:
+    """Return measured or a valid assumed OS shutdown duration in seconds."""
+    if value == OS_SHUTDOWN_MEASURED:
+        return OS_SHUTDOWN_MEASURED
     coerced = int(value)
     if coerced not in OS_SHUTDOWN_CHOICES:
         raise vol.Invalid(f"unsupported OS shutdown choice: {value}")
     return coerced
+
+
+def _ping_target_option(value: str) -> str:
+    """Accept empty or a host/IP that the ping observer can use."""
+    cleaned = value.strip() if isinstance(value, str) else ""
+    if cleaned and not is_valid_ping_target(cleaned):
+        raise vol.Invalid(f"Invalid ping target for OS shutdown measurement: {cleaned}")
+    return cleaned
 
 
 OPTIONS_SCHEMA = vol.Schema(
@@ -113,6 +129,9 @@ OPTIONS_SCHEMA = vol.Schema(
             _os_shutdown_option,
         ),
         vol.Required(CONF_TURN_OFF_UPS): cv.boolean,
+        vol.Optional(CONF_PING_TARGET, default=""): vol.All(
+            cv.string, _ping_target_option
+        ),
     }
 )
 

@@ -50,13 +50,15 @@
           "auto_apply_shutdown_settings": "Berechnete Herunterfahr-Einstellungen automatisch schreiben",
           "safety_margin_seconds": "Sicherheitszuschlag (Minuten)",
           "assumed_os_shutdown_seconds": "Angenommene Herunterfahrdauer des Betriebssystems",
-          "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten"
+          "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten",
+          "os_shutdown_ping_target": "Ping-Ziel für Betriebssystem-Abschaltzeit-Messung"
         },
         "data_description": {
           "auto_apply_shutdown_settings": "Standardmäßig aus. Wenn aktiv, werden abweichende berechnete Einstellungen bei jeder Abfrage nach ViewPower geschrieben. Du kannst sie jederzeit mit dem Admin-Dienst apply_recommended_shutdown_settings schreiben.",
           "safety_margin_seconds": "Wird zur angenommenen Betriebssystem-Dauer addiert. Standard: 3 Minuten.",
-          "assumed_os_shutdown_seconds": "Wie lange das Betriebssystem zum Herunterfahren braucht. Zusammen mit dem Zuschlag ergibt sich die benötigte Herunterfahrzeit. Standard: 3 Minuten.",
-          "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten."
+          "assumed_os_shutdown_seconds": "Wie lange das Betriebssystem zum Herunterfahren braucht. Wähle „Aus Messung“ für einen Messwert. Zusammen mit dem Sicherheitszuschlag ergibt das die erforderliche Herunterfahrzeit. Standard: 3 Minuten.",
+          "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten.",
+          "os_shutdown_ping_target": "Optional. Wenn gesetzt, pinged „Betriebssystem-Abschaltzeit messen“ dieses Ziel, bis es unerreichbar ist. Leer lassen für geführte/HassOS-Messung."
         }
       }
     }
@@ -64,6 +66,7 @@
   "selector": {
     "os_shutdown_source": {
       "options": {
+        "measured": "Aus Messung",
         "60": "1 Min.",
         "120": "2 Min.",
         "180": "3 Min.",
@@ -80,51 +83,153 @@
   },
   "entity": {
     "sensor": {
-      "ups_state": { "name": "USV-Status" },
-      "input_voltage": { "name": "Eingangsspannung" },
-      "input_frequency": { "name": "Eingangsfrequenz" },
-      "output_voltage": { "name": "Ausgangsspannung" },
-      "output_frequency": { "name": "Ausgangsfrequenz" },
-      "output_load": { "name": "Ausgangslast" },
-      "output_current": { "name": "Ausgangsstrom" },
-      "battery_capacity": { "name": "Batterie-Ladung" },
-      "battery_voltage": { "name": "Batteriespannung" },
-      "battery_runtime": { "name": "Restlaufzeit der Batterie" },
-      "recommended_shutdown_time": { "name": "Empfohlene Herunterfahrzeit" },
-      "battery_reserve": { "name": "Restlaufzeitreserve bis Schwellwert" },
-      "device_shutdown_time": { "name": "Erforderliche Herunterfahrzeit (USV)" },
-      "low_battery_threshold": { "name": "Schwelle schwache Batterie" },
-      "warning_count": { "name": "Anzahl Warnungen" },
-      "input_rating_voltage": { "name": "Nenneingangsspannung" },
-      "output_rating_voltage": { "name": "Nennausgangsspannung" },
-      "output_rating_frequency": { "name": "Nennausgangsfrequenz" },
-      "over_temperature_value": { "name": "Übertemperatur-Schwellwert" },
-      "firmware_version": { "name": "Firmware-Version (USV)" },
-      "product_sn": { "name": "Seriennummer" },
-      "recommendation_problem": { "name": "Problem bei der Empfehlung" }
+      "ups_state": {
+        "name": "USV-Status"
+      },
+      "input_voltage": {
+        "name": "Eingangsspannung"
+      },
+      "input_frequency": {
+        "name": "Eingangsfrequenz"
+      },
+      "output_voltage": {
+        "name": "Ausgangsspannung"
+      },
+      "output_frequency": {
+        "name": "Ausgangsfrequenz"
+      },
+      "output_load": {
+        "name": "Ausgangslast"
+      },
+      "output_current": {
+        "name": "Ausgangsstrom"
+      },
+      "battery_capacity": {
+        "name": "Batterie-Ladung"
+      },
+      "battery_voltage": {
+        "name": "Batteriespannung"
+      },
+      "battery_runtime": {
+        "name": "Restlaufzeit der Batterie"
+      },
+      "recommended_shutdown_time": {
+        "name": "Empfohlene Herunterfahrzeit"
+      },
+      "battery_reserve": {
+        "name": "Restlaufzeitreserve bis Schwellwert"
+      },
+      "device_shutdown_time": {
+        "name": "Erforderliche Herunterfahrzeit (USV)"
+      },
+      "low_battery_threshold": {
+        "name": "Schwelle schwache Batterie"
+      },
+      "warning_count": {
+        "name": "Anzahl Warnungen"
+      },
+      "input_rating_voltage": {
+        "name": "Nenneingangsspannung"
+      },
+      "output_rating_voltage": {
+        "name": "Nennausgangsspannung"
+      },
+      "output_rating_frequency": {
+        "name": "Nennausgangsfrequenz"
+      },
+      "over_temperature_value": {
+        "name": "Übertemperatur-Schwellwert"
+      },
+      "firmware_version": {
+        "name": "Firmware-Version (USV)"
+      },
+      "product_sn": {
+        "name": "Seriennummer"
+      },
+      "recommendation_problem": {
+        "name": "Problem bei der Empfehlung"
+      },
+      "measured_os_shutdown_seconds": {
+        "name": "Gemessene Betriebssystem-Abschaltzeit"
+      }
     },
     "binary_sensor": {
-      "bypass_active": { "name": "Bypass aktiv" },
-      "buzzer_ctrl": { "name": "Summer eingeschaltet" },
-      "charge_on": { "name": "Lädt" },
-      "turn_on_ups": { "name": "USV nach dem Herunterfahren wieder einschalten" },
-      "over_temperature_shutdown": { "name": "Abschaltung bei Übertemperatur" },
-      "can_battery_test": { "name": "Batterie-Selbsttest verfügbar" }
+      "bypass_active": {
+        "name": "Bypass aktiv"
+      },
+      "buzzer_ctrl": {
+        "name": "Summer eingeschaltet"
+      },
+      "charge_on": {
+        "name": "Lädt"
+      },
+      "turn_on_ups": {
+        "name": "USV nach dem Herunterfahren wieder einschalten"
+      },
+      "over_temperature_shutdown": {
+        "name": "Abschaltung bei Übertemperatur"
+      },
+      "can_battery_test": {
+        "name": "Batterie-Selbsttest verfügbar"
+      }
     },
     "switch": {
-      "buzzer": { "name": "Summer" },
-      "auto_apply_shutdown_settings": { "name": "Berechnete Herunterfahr-Einstellungen automatisch schreiben" },
-      "turn_off_ups": { "name": "USV nach dem Herunterfahren des Betriebssystems abschalten" }
+      "buzzer": {
+        "name": "Summer"
+      },
+      "auto_apply_shutdown_settings": {
+        "name": "Berechnete Herunterfahr-Einstellungen automatisch schreiben"
+      },
+      "turn_off_ups": {
+        "name": "USV nach dem Herunterfahren des Betriebssystems abschalten"
+      }
     },
     "number": {
-      "device_shutdown_time_set": { "name": "Erforderliche Herunterfahrzeit (USV)" },
-      "low_battery_threshold_set": { "name": "Schwelle schwache Batterie" },
-      "safety_margin": { "name": "Sicherheitszuschlag" }
+      "device_shutdown_time_set": {
+        "name": "Erforderliche Herunterfahrzeit (USV)"
+      },
+      "low_battery_threshold_set": {
+        "name": "Schwelle schwache Batterie"
+      },
+      "safety_margin": {
+        "name": "Sicherheitszuschlag"
+      }
     },
     "button": {
-      "start_battery_test": { "name": "Batterie-Selbsttest starten" },
-      "stop_battery_test": { "name": "Batterie-Selbsttest stoppen" },
-      "apply_recommended_shutdown_settings": { "name": "Empfohlene Herunterfahr-Einstellungen übernehmen" }
+      "start_battery_test": {
+        "name": "Batterie-Selbsttest starten"
+      },
+      "stop_battery_test": {
+        "name": "Batterie-Selbsttest stoppen"
+      },
+      "apply_recommended_shutdown_settings": {
+        "name": "Empfohlene Herunterfahr-Einstellungen übernehmen"
+      },
+      "start_os_shutdown_measurement": {
+        "name": "Betriebssystem-Abschaltzeit messen"
+      },
+      "report_tested_device": {
+        "name": "Getestetes Gerät melden"
+      }
+    },
+    "select": {
+      "assumed_os_shutdown": {
+        "name": "Angenommene Herunterfahrdauer des Betriebssystems",
+        "state": {
+          "measured": "Aus Messung",
+          "60": "1 Min.",
+          "120": "2 Min.",
+          "180": "3 Min.",
+          "300": "5 Min.",
+          "600": "10 Min.",
+          "900": "15 Min.",
+          "1200": "20 Min.",
+          "1500": "25 Min.",
+          "1800": "30 Min.",
+          "2700": "45 Min.",
+          "3600": "60 Min."
+        }
+      }
     }
   },
   "services": {
@@ -155,6 +260,26 @@
         "entry_id": {
           "name": "Konfigurationseintrag",
           "description": "Der Integrationseintrag, dessen USV den Selbsttest stoppen soll."
+        }
+      }
+    },
+    "start_os_shutdown_measurement": {
+      "name": "Betriebssystem-Abschaltzeit messen",
+      "description": "Unter Home Assistant OS werden Host-Logs des vorherigen Boots genutzt, wenn verfügbar. Sonst startet eine geführte Messung oder ein Ping bis zum konfigurierten Ziel.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Der Integrationseintrag, der die gemessene Betriebssystem-Abschaltzeit speichert."
+        }
+      }
+    },
+    "report_tested_device": {
+      "name": "Getestetes Gerät melden",
+      "description": "Erzeugt eine Benachrichtigung mit vorausgefülltem GitHub-Issue-Formular für die Geräteliste. Es wird nichts automatisch hochgeladen.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Der Integrationseintrag, dessen USV-Modell gemeldet wird."
         }
       }
     }

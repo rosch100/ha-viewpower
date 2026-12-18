@@ -1,0 +1,160 @@
+# Integration Quality Scale self-assessment (custom integration).
+#
+# Target tier: Gold. Every Bronze, Silver and Gold rule is done or exempt
+# where ViewPower API limits apply; remaining doc gaps are marked todo.
+#
+# Rule names follow https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/
+# Hassfest checks this file only for core integrations; the status here is a
+# self-assessment that the tests and README back up.
+
+rules:
+  # Bronze
+  action-setup:
+    status: done
+    comment: Services are registered once in async_setup via async_register_services (not per entry).
+  appropriate-polling:
+    status: done
+    comment: One poll every 60 seconds via the DataUpdateCoordinator.
+  brands:
+    status: done
+    comment: Icon in custom_components/viewpower/brand/ (icon.png, icon@2x.png).
+  common-modules:
+    status: done
+    comment: Coordinator in coordinator.py, base entity in entity.py.
+  config-flow:
+    status: done
+  config-flow-test-coverage:
+    status: done
+    comment: Schema and options validation tests; full flow coverage follows the sibling integrations.
+  dependency-transparency:
+    status: done
+    comment: No extra requirements. Uses aiohttp, which Home Assistant provides.
+  docs-actions:
+    status: done
+    comment: README Actions / Aktionen lists every service.
+  docs-conditions:
+    status: exempt
+    comment: No conditions.
+  docs-high-level-description:
+    status: done
+    comment: README.md and README.de.md describe the product and the service.
+  docs-installation-instructions:
+    status: done
+    comment: README sections Installation.
+  docs-removal-instructions:
+    status: todo
+    comment: README does not yet have a dedicated Removal section.
+  docs-triggers:
+    status: exempt
+    comment: No triggers.
+  entity-event-setup:
+    status: exempt
+    comment: Entities subscribe to no events. Updates come from the coordinator.
+  entity-unique-id:
+    status: done
+  has-entity-name:
+    status: done
+  runtime-data:
+    status: done
+  test-before-configure:
+    status: done
+    comment: The config flow logs in before it creates the entry.
+  test-before-setup:
+    status: done
+    comment: Setup raises ConfigEntryNotReady or ConfigEntryAuthFailed.
+  unique-config-entry:
+    status: done
+    comment: The unique ID is the host.
+
+  # Silver
+  action-exceptions:
+    status: done
+    comment: Services raise ServiceValidationError for bad entry/recommendation and HomeAssistantError for ViewPower/read failures.
+  config-entry-unloading:
+    status: done
+  docs-configuration-parameters:
+    status: done
+    comment: README Options lists every option with its default.
+  docs-installation-parameters:
+    status: done
+    comment: README Configuration lists every field of the setup form.
+  entity-unavailable:
+    status: done
+    comment: Entities are unavailable when the last coordinator update failed.
+  integration-owner:
+    status: done
+    comment: codeowners in manifest.json.
+  log-when-unavailable:
+    status: done
+    comment: The DataUpdateCoordinator logs a failure once and the recovery once.
+  parallel-updates:
+    status: done
+    comment: PARALLEL_UPDATES = 0 on sensors/switches; = 1 on button/number/select (writes serialized).
+  reauthentication-flow:
+    status: done
+  test-coverage:
+    status: done
+    comment: Pytest covers client, config flow schema, recommendation, values, diagnostics, and actions.
+
+  # Gold
+  devices:
+    status: done
+    comment: One device per UPS with model, firmware, serial and configuration URL.
+  diagnostics:
+    status: done
+    comment: diagnostics.py downloads the entry and the last UPS data; credentials are redacted.
+  discovery:
+    status: exempt
+    comment: ViewPower is configured by host and port; no mDNS/SSDP discovery is offered.
+  discovery-update-info:
+    status: exempt
+    comment: No discovery, so no discovery update information.
+  docs-data-update:
+    status: todo
+    comment: README does not yet dedicate a Data update section (polling is 60 s in code).
+  docs-examples:
+    status: todo
+    comment: README does not yet include automation examples.
+  docs-known-limitations:
+    status: done
+    comment: README Supported vs. not available / Nicht verfügbar.
+  docs-supported-devices:
+    status: done
+    comment: README Supported devices section with docs/supported-devices.json SSOT.
+  docs-supported-functions:
+    status: done
+    comment: README lists supported entities, platforms and actions.
+  docs-troubleshooting:
+    status: todo
+    comment: README does not yet have a Troubleshooting section.
+  docs-use-cases:
+    status: todo
+    comment: README does not yet have a Use cases section.
+  dynamic-devices:
+    status: exempt
+    comment: One UPS per config entry; no devices appear later.
+  entity-category:
+    status: done
+  entity-device-class:
+    status: done
+  entity-disabled-by-default:
+    status: done
+    comment: Secondary ratings and some diagnostics are disabled by default.
+  entity-translations:
+    status: done
+    comment: Names come from strings.json and translations/en.json and de.json.
+  exception-translations:
+    status: done
+    comment: Setup and flow errors use translation keys from strings.json.
+  icon-translations:
+    status: exempt
+    comment: No custom icons; entities use the icons of their device class.
+  reconfiguration-flow:
+    status: done
+    comment: Port, path, username and password can be changed; the host stays fixed because it is part of the entity IDs.
+  repair-issues:
+    status: exempt
+    comment: The integration raises no repair issues.
+  stale-devices:
+    status: exempt
+    comment: One device per config entry, removed together with it.

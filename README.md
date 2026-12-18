@@ -25,20 +25,30 @@ Setup requires **username** and **password**. Factory defaults (ViewPower manual
 
 | Option | Default | Purpose |
 |---|---|---|
-| Assumed operating-system shutdown | 3 min | Base duration for the recommendation |
+| Assumed operating-system shutdown | 3 min | Base duration for the recommendation; choose **From measurement** to use a measured value |
 | Safety margin | 3 min | Added to the assumed OS shutdown duration |
 | Turn off UPS after OS shutdown | on | Maps to `batModeShutdownUps` |
 | Auto-apply shutdown settings | off | Write recommendation on each poll when values differ |
+| Ping target for OS shutdown measurement | (empty) | Optional host for the ping observer; leave empty for guided/HassOS measurement |
 
 ## Supported vs. not available
 
-**Supported (entities / services):** monitor voltages/load/battery/runtime, bypass, buzzer switch, charge/over-temp flags, warning count, UPS info ratings, shutdown time and low-battery threshold (read + write), safety-margin number, recommended shutdown time / battery reserve, battery test start/stop, apply recommended shutdown settings, diagnostics download.
+**Supported (entities / services):** monitor voltages/load/battery/runtime, bypass, buzzer switch, charge/over-temp flags, warning count, UPS info ratings, shutdown time and low-battery threshold (read + write), safety-margin number, assumed OS shutdown select (fixed durations or measured), measured OS shutdown time sensor, recommended shutdown time / battery reserve, battery test start/stop, apply recommended shutdown settings, start OS shutdown measurement (guided, HassOS host logs, or optional ping), report tested device, diagnostics download.
 
-**Not available (no ViewPower Struts API):** command-file test, runtime estimation, energy/CO₂, connected equipment, scheduled shutdowns, OS-shutdown ping measurement.
+**Not available (no ViewPower Struts API):** command-file test, runtime estimation, energy/CO₂, connected equipment, scheduled shutdowns.
 
 ## Platforms
 
-`sensor`, `binary_sensor`, `switch`, `number`, `button` — plus domain services and an options flow.
+`sensor`, `binary_sensor`, `switch`, `number`, `select`, `button` — plus domain services and an options flow.
+
+## Actions
+
+| Action | Effect |
+|---|---|
+| `viewpower.apply_recommended_shutdown_settings` | Writes the calculated shutdown time and “Switch off the UPS after the OS shutdown”. Writes nothing when the recommendation reports a problem (for example measured selected but no measurement yet). |
+| `viewpower.start_os_shutdown_measurement` | Starts a guided OS shutdown measurement, or pings the configured target until unreachable. On Home Assistant OS, previous-boot host logs are used when available. Button: **Start OS shutdown measurement**. |
+| `viewpower.start_battery_test` / `viewpower.stop_battery_test` | Start or cancel the UPS battery self-test. |
+| `viewpower.report_tested_device` | Creates a notification with a prefilled GitHub issue form for the supported-devices list. Nothing is uploaded automatically. Button: **Report tested device**. |
 
 ## Installation
 
@@ -49,3 +59,14 @@ Setup requires **username** and **password**. Factory defaults (ViewPower manual
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=viewpower)
 
 If the integration is not listed yet (or you prefer a pin to this repo), add this repository as a custom repository in HACS (category: Integration), then install **ViewPower** and restart.
+
+## Supported devices
+
+<!-- supported-devices:start -->
+UPS devices managed by **ViewPower**.
+
+| Manufacturer | Model | Agent version | UPS firmware | Hardware | Result | Notes |
+|---|---|---|---|---|---|---|
+
+Please report other working models with the **Tested device** issue template. New reports are merged into this list automatically.
+<!-- supported-devices:end -->

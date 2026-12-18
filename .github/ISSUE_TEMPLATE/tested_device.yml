@@ -1,0 +1,105 @@
+name: Tested device
+description: Report a UPS model that works with ViewPower / ViewPowerHTML and this integration
+title: "[Device]: "
+labels: [tested-device]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping grow the supported-devices list.
+
+        Use the exact manufacturer/model strings from the Home Assistant device page
+        (Settings → Devices & services → ViewPower → your UPS) when possible.
+
+        A workflow updates
+        [`docs/supported-devices.json`](https://github.com/rosch100/ha-viewpower/blob/main/docs/supported-devices.json)
+        and the README lists, then merges the change automatically.
+        Reports for a model that is already listed update that row.
+
+        Do not include passwords, full logs, or diagnostics dumps in this form.
+
+        This list is for BlueWalker (and compatible) UPS devices managed by
+        **ViewPower** / **ViewPowerHTML**. Other brands belong with NUT, not here.
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I ran this integration successfully against the UPS below.
+          required: true
+        - label: I searched existing issues/PRs for the same model.
+          required: true
+        - label: This report contains no passwords or secrets.
+          required: true
+  - type: input
+    id: manufacturer
+    attributes:
+      label: Manufacturer
+      description: As shown on the Home Assistant device page (usually BlueWalker).
+      placeholder: BlueWalker
+      value: BlueWalker
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: UPS model
+      description: Exact model string from the device page or ViewPower.
+      placeholder: VI 1000 CW
+    validations:
+      required: true
+  - type: input
+    id: software_version
+    attributes:
+      label: ViewPower / ViewPowerHTML version
+      placeholder: 2.x
+    validations:
+      required: true
+  - type: input
+    id: hw_version
+    attributes:
+      label: Rated capacity / model id (optional)
+      description: From the Home Assistant device page when available.
+      placeholder: 1000VA
+    validations:
+      required: false
+  - type: input
+    id: firmware
+    attributes:
+      label: UPS firmware (optional)
+      description: Firmware version from the device page when available.
+      placeholder: 1.0.0
+    validations:
+      required: false
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - works
+        - works-with-limitations
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: ha-version
+    attributes:
+      label: Home Assistant Core version
+      placeholder: "2026.12.0"
+    validations:
+      required: true
+  - type: input
+    id: integration-version
+    attributes:
+      label: ViewPower integration version
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes / limitations
+      description: Sensors missing, quirks, or anything reviewers should know.
+      placeholder: Default sensors update; shutdown settings write works.
+    validations:
+      required: false

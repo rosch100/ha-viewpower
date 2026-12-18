@@ -27,7 +27,7 @@ from homeassistant.helpers.typing import StateType
 
 from . import ViewPowerConfigEntry
 from .entity import ViewPowerEntity
-from .values import text_or_none
+from .values import parse_number, text_or_none
 
 PARALLEL_UPDATES = 0
 
@@ -146,6 +146,15 @@ SENSORS: tuple[ViewPowerSensorDescription, ...] = (
         suggested_unit_of_measurement=UnitOfTime.MINUTES,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda d: d.get("device_shutdown_time"),
+    ),
+    ViewPowerSensorDescription(
+        key="measured_os_shutdown_seconds",
+        translation_key="measured_os_shutdown_seconds",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        device_class=SensorDeviceClass.DURATION,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: parse_number(d.get("measured_os_shutdown_seconds")),
     ),
     ViewPowerSensorDescription(
         key="low_battery_threshold",
