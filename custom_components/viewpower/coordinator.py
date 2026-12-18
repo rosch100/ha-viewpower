@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -12,13 +13,18 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .client import ViewPowerAuthError, ViewPowerClient, ViewPowerError
 from .const import (
     CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
+    CONF_ENABLE_SCHEDULED_SELFTEST,
+    CONF_SELFTEST_INTERVAL_DAYS,
     CONF_TURN_OFF_UPS,
     DOMAIN,
+    REALTIME_BATTERY_TEST_START,
     SCAN_INTERVAL,
+    SELFTEST_RETRY_SECONDS,
     options_with_defaults,
 )
 from .device_info import device_info_for_data
@@ -33,6 +39,13 @@ from .os_shutdown_measure import (
     os_shutdown_store,
 )
 from .os_shutdown_measurement import empty_measurement_state
+from .selftest import (
+    can_run_battery_test,
+    empty_selftest_state,
+    on_mains,
+    selftest_due,
+    selftest_store,
+)
 from .shutdown_calibration import ProblemLog, RetryBackoff
 from .shutdown_recommendation import recommendation
 from .shutdown_settings import (
@@ -72,11 +85,16 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.entry = entry
         self._write_backoff = RetryBackoff(time.monotonic)
         self._problems = ProblemLog(_LOGGER)
+        self._selftest_store = selftest_store(hass, entry.entry_id)
+        self._selftest_state: dict[str, Any] | None = None
         self._os_shutdown_store = os_shutdown_store(hass, entry.entry_id)
         self._os_shutdown_state: dict[str, Any] | None = None
         self._os_shutdown_logs_checked = False
+        # One self test at a time: the scheduled test and the service share this lock.
+        self._selftest_lock = asyncio.Lock()
         # One measurement update at a time: poll and start share this lock.
         self._os_shutdown_lock = asyncio.Lock()
+        self._next_selftest = 0.0
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
@@ -221,8 +239,97 @@ class ViewPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         data["battery_reserve"] = rec.battery_reserve
         data["recommendation_problem"] = rec.problem
         await self._async_keep_shutdown_settings_current(data)
+        await self._async_scheduled_selftest(data)
+        data["selftest"] = await self._async_load_selftest_state()
         self._async_update_device_registry(data)
         return data
+
+    async def _async_load_selftest_state(self) -> dict[str, Any]:
+        """Load the self-test record; a new entry starts its first interval now.
+
+        The first scheduled test therefore runs one interval after setup, never
+        directly after installation. Missing due_from on a legacy empty store is
+        filled once so scheduling has an anchor.
+        """
+        if self._selftest_state is None:
+            stored = await self._selftest_store.async_load()
+            if not isinstance(stored, dict):
+                stored = empty_selftest_state()
+                stored["due_from"] = dt_util.utcnow().isoformat()
+                await self._selftest_store.async_save(stored)
+            elif stored.get("due_from") is None and stored.get("last_test") is None:
+                stored = {**stored, "due_from": dt_util.utcnow().isoformat()}
+                await self._selftest_store.async_save(stored)
+            self._selftest_state = stored
+        return self._selftest_state
+
+    async def async_record_selftest_started(self) -> None:
+        """Record last_test after a successful realtime battery-test start."""
+        state = await self._async_load_selftest_state()
+        state["last_test"] = dt_util.utcnow().isoformat()
+        self._selftest_state = state
+        await self._selftest_store.async_save(state)
+        _LOGGER.info(
+            "ViewPower battery self-test start recorded at %s", state["last_test"]
+        )
+
+    async def async_run_selftest(self) -> None:
+        """Start the battery self-test now (service/button) and record last_test.
+
+        Raises ViewPowerError when the realtime start fails.
+        """
+        async with self._selftest_lock:
+            await self._async_run_selftest_locked(self.data or {})
+
+    async def _async_run_selftest_locked(self, data: dict[str, Any]) -> None:
+        """Start the battery test via realtime control and record the schedule."""
+        port = str(data.get("port_name") or "")
+        await self.client.async_realtime_ctrl(port, REALTIME_BATTERY_TEST_START)
+        await self.async_record_selftest_started()
+
+    async def _async_scheduled_selftest(self, data: dict[str, Any]) -> None:
+        """Run the self-test when the interval has passed, with mains power present.
+
+        A failed start/connection is tried again after SELFTEST_RETRY_SECONDS.
+        Scheduled runs are opt-in (enable_scheduled_selftest); manual service/button
+        still call async_run_selftest directly.
+
+        ViewPower has no completion payload: a successful realtime start is treated
+        as schedule completion (last_test is set).
+        """
+        options = options_with_defaults(self.entry.options)
+        if not options[CONF_ENABLE_SCHEDULED_SELFTEST]:
+            return
+        state = await self._async_load_selftest_state()
+        interval = timedelta(days=options[CONF_SELFTEST_INTERVAL_DAYS])
+        if not selftest_due(state, interval):
+            return
+        if time.monotonic() < self._next_selftest:
+            return
+        if not on_mains(data):
+            _LOGGER.debug("ViewPower battery self test postponed: no mains power")
+            return
+        if not can_run_battery_test(data):
+            _LOGGER.debug(
+                "ViewPower battery self test postponed: canBatteryTest is not available"
+            )
+            return
+        async with self._selftest_lock:
+            # A service call may have run the test while this poll waited for the lock.
+            state = await self._async_load_selftest_state()
+            if not selftest_due(state, interval):
+                return
+            try:
+                await self._async_run_selftest_locked(data)
+            except ViewPowerError as err:
+                self._next_selftest = time.monotonic() + SELFTEST_RETRY_SECONDS
+                self._problems.report(
+                    "selftest",
+                    f"ViewPower battery self test failed ({err}); "
+                    f"retrying in {SELFTEST_RETRY_SECONDS // 60} minutes",
+                )
+            else:
+                self._problems.clear("selftest")
 
     @callback
     def _async_update_device_registry(self, data: dict[str, Any]) -> None:

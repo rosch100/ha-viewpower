@@ -29,6 +29,7 @@ from .client import (
 from .const import CONF_PATH, DEFAULT_PATH, DOMAIN
 from .coordinator import ViewPowerCoordinator
 from .os_shutdown_measure import os_shutdown_store
+from .selftest import selftest_store
 from .services import async_register_services
 
 PLATFORMS: list[Platform] = [
@@ -168,5 +169,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: ViewPowerConfigEntry) -
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ViewPowerConfigEntry) -> None:
-    """Remove persisted OS shutdown measurement store when the entry is deleted."""
+    """Remove persisted stores when the entry is deleted."""
     await os_shutdown_store(hass, entry.entry_id).async_remove()
+    await selftest_store(hass, entry.entry_id).async_remove()

@@ -51,6 +51,8 @@
           "safety_margin_seconds": "Sicherheitszuschlag (Minuten)",
           "assumed_os_shutdown_seconds": "Angenommene Herunterfahrdauer des Betriebssystems",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten",
+          "enable_scheduled_selftest": "Geplante Batterie-Selbsttests ausführen",
+          "selftest_interval_days": "Intervall des Batterie-Selbsttests (Tage)",
           "os_shutdown_ping_target": "Ping-Ziel für Betriebssystem-Abschaltzeit-Messung"
         },
         "data_description": {
@@ -58,6 +60,8 @@
           "safety_margin_seconds": "Wird zur angenommenen Betriebssystem-Dauer addiert. Standard: 3 Minuten.",
           "assumed_os_shutdown_seconds": "Wie lange das Betriebssystem zum Herunterfahren braucht. Wähle „Aus Messung“ für einen Messwert. Zusammen mit dem Sicherheitszuschlag ergibt das die erforderliche Herunterfahrzeit. Standard: 3 Minuten.",
           "turn_off_ups_after_os_shutdown": "USV nach dem Herunterfahren des Betriebssystems abschalten.",
+          "enable_scheduled_selftest": "Standardmäßig aus. Wenn aktiv, läuft der Batterie-Selbsttest automatisch im Intervall unten. Du kannst ihn jederzeit mit der Schaltfläche oder dem Admin-Dienst start_battery_test starten.",
+          "selftest_interval_days": "Nur wirksam, wenn geplante Selbsttests aktiviert sind. Standard: 30 Tage, zwischen 1 und 365. Der Test läuft nur bei Netzspannung und wenn ViewPower meldet, dass ein Batterietest verfügbar ist.",
           "os_shutdown_ping_target": "Optional. Wenn gesetzt, pinged „Betriebssystem-Abschaltzeit messen“ dieses Ziel, bis es unerreichbar ist. Leer lassen für geführte/HassOS-Messung."
         }
       }
@@ -180,6 +184,9 @@
       "auto_apply_shutdown_settings": {
         "name": "Berechnete Herunterfahr-Einstellungen automatisch schreiben"
       },
+      "enable_scheduled_selftest": {
+        "name": "Geplante Batterie-Selbsttests ausführen"
+      },
       "turn_off_ups": {
         "name": "USV nach dem Herunterfahren des Betriebssystems abschalten"
       }
@@ -193,6 +200,9 @@
       },
       "safety_margin": {
         "name": "Sicherheitszuschlag"
+      },
+      "selftest_interval": {
+        "name": "Intervall des Batterie-Selbsttests"
       }
     },
     "button": {

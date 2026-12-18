@@ -18,7 +18,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import ViewPowerConfigEntry
 from .client import ViewPowerError
-from .const import CONF_SAFETY_MARGIN, SECONDS_PER_MINUTE
+from .const import (
+    CONF_SAFETY_MARGIN,
+    CONF_SELFTEST_INTERVAL_DAYS,
+    MAX_SELFTEST_INTERVAL_DAYS,
+    MIN_SELFTEST_INTERVAL_DAYS,
+    SECONDS_PER_MINUTE,
+)
 from .controls import OptionControl
 from .coordinator import ViewPowerCoordinator
 from .device_info import device_info_for_data
@@ -116,6 +122,23 @@ class SafetyMarginNumber(OptionControl, NumberEntity):
         self._store(round(value * SECONDS_PER_MINUTE))
 
 
+class SelfTestIntervalNumber(OptionControl, NumberEntity):
+    """Days between two scheduled battery self tests."""
+
+    _attr_mode = NumberMode.BOX
+    _attr_native_unit_of_measurement = UnitOfTime.DAYS
+    _attr_native_min_value = MIN_SELFTEST_INTERVAL_DAYS
+    _attr_native_max_value = MAX_SELFTEST_INTERVAL_DAYS
+    _attr_native_step = 1
+
+    @property
+    def native_value(self) -> float:
+        return float(self._current)
+
+    async def async_set_native_value(self, value: float) -> None:
+        self._store(int(value))
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ViewPowerConfigEntry,
@@ -128,6 +151,9 @@ async def async_setup_entry(
         [
             *(ViewPowerNumber(coordinator, description) for description in NUMBERS),
             SafetyMarginNumber(entry, info, CONF_SAFETY_MARGIN, "safety_margin"),
+            SelfTestIntervalNumber(
+                entry, info, CONF_SELFTEST_INTERVAL_DAYS, "selftest_interval"
+            ),
         ]
     )
 

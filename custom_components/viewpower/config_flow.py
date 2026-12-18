@@ -36,14 +36,18 @@ from .client import (
 from .const import (
     CONF_ASSUMED_OS_SHUTDOWN,
     CONF_AUTO_APPLY_SHUTDOWN_SETTINGS,
+    CONF_ENABLE_SCHEDULED_SELFTEST,
     CONF_PATH,
     CONF_PING_TARGET,
     CONF_SAFETY_MARGIN,
+    CONF_SELFTEST_INTERVAL_DAYS,
     CONF_TURN_OFF_UPS,
     DEFAULT_PATH,
     DEFAULT_PORT,
     DEFAULT_USERNAME,
     DOMAIN,
+    MAX_SELFTEST_INTERVAL_DAYS,
+    MIN_SELFTEST_INTERVAL_DAYS,
     OS_SHUTDOWN_MEASURED,
     SECONDS_PER_MINUTE,
     options_with_defaults,
@@ -129,6 +133,11 @@ OPTIONS_SCHEMA = vol.Schema(
             _os_shutdown_option,
         ),
         vol.Required(CONF_TURN_OFF_UPS): cv.boolean,
+        vol.Required(CONF_ENABLE_SCHEDULED_SELFTEST): cv.boolean,
+        vol.Required(CONF_SELFTEST_INTERVAL_DAYS): vol.All(
+            vol.Coerce(int),
+            vol.Range(min=MIN_SELFTEST_INTERVAL_DAYS, max=MAX_SELFTEST_INTERVAL_DAYS),
+        ),
         vol.Optional(CONF_PING_TARGET, default=""): vol.All(
             cv.string, _ping_target_option
         ),
