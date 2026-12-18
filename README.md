@@ -70,3 +70,76 @@ UPS devices managed by **ViewPower**.
 
 Please report other working models with the **Tested device** issue template. New reports are merged into this list automatically.
 <!-- supported-devices:end -->
+
+## Data updates
+
+The coordinator polls ViewPower every **60 seconds** (monitor, UPS info, and shutdown settings). Entities update from that poll. Writes (options, numbers, buttons, services) go to the UPS immediately and then trigger a refresh.
+
+## Use cases
+
+- Watch UPS status, load and battery on a dashboard.
+- Notify when the UPS goes to battery or charge runs low.
+- Measure how long Home Assistant needs to shut down and use that value for the recommended shutdown time.
+- Apply recommended shutdown settings once, or enable auto-apply after review.
+- Report a working UPS model to the supported-devices list without leaving Home Assistant.
+
+## Automation examples
+
+Notify when the UPS is on battery (status text is not `Normal` / online-like — adjust to your entity):
+
+```yaml
+alias: "ViewPower: on battery"
+triggers:
+  - trigger: state
+    entity_id: sensor.viewpower_ups_status
+    not_to:
+      - unavailable
+      - unknown
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.my_device
+    data:
+      message: "UPS status: {{ states('sensor.viewpower_ups_status') }}"
+```
+
+Notify when battery charge is low:
+
+```yaml
+alias: "ViewPower: battery low"
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.viewpower_battery_charge
+    below: 25
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.my_device
+    data:
+      message: "UPS battery charge is below 25 percent."
+```
+
+Replace `notify.my_device` and the entity IDs with your own under **Settings → Devices & services → ViewPower → Entities**.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| Login failed / re-authentication | Password changed in ViewPower. Use the re-authentication dialog or **Reconfigure**. |
+| Cannot connect / not initialized | Check host, port `15178`, path `/ViewPower`. Open the URL in a browser from the Home Assistant host. ViewPower must report `SYSTEM_INITIALIZED`. |
+| Measured OS shutdown stays empty | Run **Start OS shutdown measurement**, complete a guided reboot (or set a ping target), then select **From measurement**. |
+| Auto-apply does nothing | Off by default. Enable the option/switch, or call `apply_recommended_shutdown_settings`. Nothing is written while the recommendation reports a problem. |
+| Diagnostic sensors missing | Many are disabled by default — enable them under the entity settings. |
+
+Download diagnostics via **Settings → Devices & services → ViewPower → Download diagnostics** (credentials redacted).
+
+## Removal
+
+1. Open **Settings → Devices & services**, select **ViewPower**.
+2. Open the three-dot menu of the entry and select **Delete**.
+
+Home Assistant removes the device and its entities. The ViewPower software and UPS are not changed.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).

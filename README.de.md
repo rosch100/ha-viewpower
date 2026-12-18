@@ -63,3 +63,76 @@ USV-Geräte, die über **ViewPower** verwaltet werden.
 
 Weitere funktionierende Modelle bitte über das Issue-Formular **Tested device** melden. Neue Meldungen werden automatisch in diese Liste übernommen.
 <!-- supported-devices:end -->
+
+## Datenaktualisierung
+
+Der Coordinator fragt ViewPower alle **60 Sekunden** ab (Monitor, USV-Info, Shutdown-Einstellungen). Entitäten aktualisieren sich aus diesem Poll. Schreibvorgänge (Optionen, Number, Buttons, Dienste) gehen sofort an die USV und lösen danach einen Refresh aus.
+
+## Anwendungsfälle
+
+- USV-Status, Last und Batterie auf einem Dashboard beobachten.
+- Benachrichtigung bei Batteriebetrieb oder niedriger Ladung.
+- Messen, wie lange Home Assistant zum Herunterfahren braucht, und den Wert für die empfohlene Herunterfahrzeit nutzen.
+- Empfohlene Shutdown-Einstellungen einmalig übernehmen oder Auto-Apply nach Prüfung aktivieren.
+- Ein funktionierendes USV-Modell für die Geräteliste melden, ohne Home Assistant zu verlassen.
+
+## Automationsbeispiele
+
+Benachrichtigung bei Statuswechsel (Entity-IDs anpassen):
+
+```yaml
+alias: "ViewPower: Status"
+triggers:
+  - trigger: state
+    entity_id: sensor.viewpower_ups_status
+    not_to:
+      - unavailable
+      - unknown
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.my_device
+    data:
+      message: "USV-Status: {{ states('sensor.viewpower_ups_status') }}"
+```
+
+Benachrichtigung bei niedriger Batterieladung:
+
+```yaml
+alias: "ViewPower: Batterie niedrig"
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.viewpower_battery_charge
+    below: 25
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.my_device
+    data:
+      message: "USV-Batterieladung unter 25 Prozent."
+```
+
+`notify.my_device` und die Entity-IDs unter **Einstellungen → Geräte & Dienste → ViewPower → Entitäten** ersetzen.
+
+## Fehlerbehebung
+
+| Symptom | Ursache und Lösung |
+|---|---|
+| Anmeldung fehlgeschlagen / erneute Authentifizierung | Passwort in ViewPower geändert. Dialog zur erneuten Authentifizierung oder **Neu konfigurieren** nutzen. |
+| Keine Verbindung / nicht initialisiert | Host, Port `15178`, Pfad `/ViewPower` prüfen. URL vom Home-Assistant-Host im Browser öffnen. ViewPower muss `SYSTEM_INITIALIZED` melden. |
+| Gemessene OS-Abschaltzeit bleibt leer | **Betriebssystem-Abschaltzeit messen** ausführen, geführten Neustart abschließen (oder Ping-Ziel setzen), dann **Aus Messung** wählen. |
+| Auto-Apply macht nichts | Standardmäßig aus. Option/Schalter aktivieren oder `apply_recommended_shutdown_settings` aufrufen. Bei Problemmeldung der Empfehlung wird nichts geschrieben. |
+| Diagnosesensoren fehlen | Viele sind standardmäßig deaktiviert — unter den Entity-Einstellungen aktivieren. |
+
+Diagnostik unter **Einstellungen → Geräte & Dienste → ViewPower → Diagnostik herunterladen** (Zugangsdaten redigiert).
+
+## Entfernen
+
+1. **Einstellungen → Geräte & Dienste**, **ViewPower** wählen.
+2. Drei-Punkte-Menü des Eintrags → **Löschen**.
+
+Home Assistant entfernt Gerät und Entitäten. ViewPower-Software und USV bleiben unverändert.
+
+## Lizenz
+
+Apache License 2.0, siehe [LICENSE](LICENSE).

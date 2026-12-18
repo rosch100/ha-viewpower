@@ -42,8 +42,8 @@ rules:
     status: done
     comment: README sections Installation.
   docs-removal-instructions:
-    status: todo
-    comment: README does not yet have a dedicated Removal section.
+    status: done
+    comment: README sections Removal and Entfernen.
   docs-triggers:
     status: exempt
     comment: No triggers.
@@ -110,11 +110,11 @@ rules:
     status: exempt
     comment: No discovery, so no discovery update information.
   docs-data-update:
-    status: todo
-    comment: README does not yet dedicate a Data update section (polling is 60 s in code).
+    status: done
+    comment: README Data updates / Datenaktualisierung (60 s poll).
   docs-examples:
-    status: todo
-    comment: README does not yet include automation examples.
+    status: done
+    comment: README Automation examples / Automationsbeispiele.
   docs-known-limitations:
     status: done
     comment: README Supported vs. not available / Nicht verfügbar.
@@ -125,11 +125,11 @@ rules:
     status: done
     comment: README lists supported entities, platforms and actions.
   docs-troubleshooting:
-    status: todo
-    comment: README does not yet have a Troubleshooting section.
+    status: done
+    comment: README Troubleshooting / Fehlerbehebung.
   docs-use-cases:
-    status: todo
-    comment: README does not yet have a Use cases section.
+    status: done
+    comment: README Use cases / Anwendungsfälle.
   dynamic-devices:
     status: exempt
     comment: One UPS per config entry; no devices appear later.
