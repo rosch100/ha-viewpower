@@ -38,6 +38,8 @@ Die Einrichtung verlangt **Benutzername** und **Passwort**. Werkseinstellungen l
 
 ## Aktionen
 
+Alle Aktionen erwarten den Konfigurationseintrag (`entry_id`). Aufruf unter **Entwicklerwerkzeuge → Aktionen** oder aus Automationen. Nur Administratoren dürfen diese Dienste aufrufen. Die zugehörigen Buttons am Gerät stehen jedem zur Verfügung, der die ViewPower-Entitäten steuern darf.
+
 | Aktion | Wirkung |
 |---|---|
 | `viewpower.apply_recommended_shutdown_settings` | Schreibt die berechnete Herunterfahrzeit und „USV nach OS-Abschaltung ausschalten“. Schreibt nichts, wenn die Empfehlung ein Problem meldet (z. B. Messung gewählt, aber noch kein Messwert). |
