@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/rosch100/ha-viewpower/blob/main/README.md
+    about: Installation, setup, supported devices, troubleshooting
+  - name: Report a tested UPS model
+    url: https://github.com/rosch100/ha-viewpower/issues/new?template=tested_device.yml
+    about: Add a working ViewPower-managed UPS to the supported-devices list

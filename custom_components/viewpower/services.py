@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 
 from .actions import (
     async_apply_recommended_shutdown,
@@ -43,7 +44,12 @@ def _loaded_entry(
 
 @callback
 def async_register_services(hass: HomeAssistant) -> None:
-    """Register ViewPower domain services once."""
+    """Register ViewPower admin services once.
+
+    Apply, battery test, OS shutdown measurement, and the tested-device report
+    change the UPS or the host and are admin only. Matching buttons stay on
+    the device for users who may control the ViewPower entities.
+    """
     if hass.services.has_service(DOMAIN, SERVICE_APPLY_RECOMMENDED):
         return
 
@@ -74,4 +80,6 @@ def async_register_services(hass: HomeAssistant) -> None:
         (SERVICE_START_OS_SHUTDOWN_MEASUREMENT, _start_measurement),
         (SERVICE_REPORT_TESTED_DEVICE, _report_tested_device),
     ):
-        hass.services.async_register(DOMAIN, service, handler, schema=SERVICE_SCHEMA)
+        async_register_admin_service(
+            hass, DOMAIN, service, handler, schema=SERVICE_SCHEMA
+        )

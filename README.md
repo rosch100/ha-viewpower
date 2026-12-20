@@ -45,6 +45,8 @@ Setup requires **username** and **password**. Factory defaults (ViewPower manual
 
 ## Actions
 
+All actions take the config entry (`entry_id`). Call them under **Developer tools → Actions** or from automations. Only administrators can call these services. Matching buttons on the device are available to anyone who may control the ViewPower entities.
+
 | Action | Effect |
 |---|---|
 | `viewpower.apply_recommended_shutdown_settings` | Writes the calculated shutdown time and “Switch off the UPS after the OS shutdown”. Writes nothing when the recommendation reports a problem (for example measured selected but no measurement yet). |

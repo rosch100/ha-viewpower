@@ -25,7 +25,7 @@ rules:
     status: done
   config-flow-test-coverage:
     status: done
-    comment: Schema and options validation tests; full flow coverage follows the sibling integrations.
+    comment: Tests cover success, invalid login, unreachable device, not initialized, duplicates, reauth and reconfigure.
   dependency-transparency:
     status: done
     comment: No extra requirements. Uses aiohttp, which Home Assistant provides.
@@ -94,7 +94,7 @@ rules:
     status: done
   test-coverage:
     status: done
-    comment: Pytest covers client, config flow schema, recommendation, values, diagnostics, and actions.
+    comment: Pytest covers client, config flow, recommendation, values, diagnostics, actions, schedule, and tested-device report.
 
   # Gold
   devices:
