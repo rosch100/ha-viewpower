@@ -8,6 +8,7 @@ Setup requires **username** and **password**. Factory defaults (ViewPower manual
 
 ## Requirements
 
+- Home Assistant 2026.12.0 or newer
 - ViewPowerHTML with a connected UPS (`isInitialized` → `SYSTEM_INITIALIZED`)
 - Network access to `http://{host}:15178/ViewPower`
 
@@ -31,11 +32,11 @@ Setup requires **username** and **password**. Factory defaults (ViewPower manual
 | Auto-apply shutdown settings | off | Write recommendation on each poll when values differ |
 | Run scheduled battery self tests | off | Opt-in: run the battery self-test automatically on the interval below (mains + `canBatteryTest`) |
 | Battery self test interval (days) | 30 | Used only when scheduled self tests are enabled (1–365) |
-| Ping target for OS shutdown measurement | (empty) | Optional host for the ping observer; leave empty for guided/HassOS measurement |
+| Ping target for OS shutdown measurement | (empty) | Optional host for the ping observer; leave empty on Home Assistant OS for guided Supervisor host-log measurement. Required without Supervisor |
 
 ## Supported vs. not available
 
-**Supported (entities / services):** monitor voltages/load/battery/runtime, bypass, buzzer switch, charge/over-temp flags, warning count, UPS info ratings, shutdown time and low-battery threshold (read + write), safety-margin number, assumed OS shutdown select (fixed durations or measured), measured OS shutdown time sensor, recommended shutdown time / battery reserve, battery test start/stop (scheduled opt-in), apply recommended shutdown settings, start OS shutdown measurement (guided, HassOS host logs, or optional ping), report tested device, diagnostics download.
+**Supported (entities / services):** monitor voltages/load/battery/runtime, bypass, buzzer switch, charge/over-temp flags, warning count, UPS info ratings, shutdown time and low-battery threshold (read + write), safety-margin number, assumed OS shutdown select (fixed durations or measured), measured OS shutdown time sensor, recommended shutdown time / battery reserve, battery test start/stop (scheduled opt-in), apply recommended shutdown settings, start OS shutdown measurement (guided timestamped HassOS host logs, or ping without Supervisor), report tested device, diagnostics download.
 
 **Not available (no ViewPower Struts API):** command-file test, runtime estimation, energy/CO₂, connected equipment, scheduled shutdowns.
 
@@ -50,7 +51,7 @@ All actions take the config entry (`entry_id`). Call them under **Developer tool
 | Action | Effect |
 |---|---|
 | `viewpower.apply_recommended_shutdown_settings` | Writes the calculated shutdown time and “Switch off the UPS after the OS shutdown”. Writes nothing when the recommendation reports a problem (for example measured selected but no measurement yet). |
-| `viewpower.start_os_shutdown_measurement` | Starts a guided OS shutdown measurement, or pings the configured target until unreachable. On Home Assistant OS, previous-boot host logs are used when available. Button: **Start OS shutdown measurement**. |
+| `viewpower.start_os_shutdown_measurement` | On Home Assistant OS, starts a guided measurement from timestamped previous-boot host logs. Without Supervisor, set a ping target; the ping runs until the target is unreachable. Button: **Start OS shutdown measurement**. |
 | `viewpower.start_battery_test` / `viewpower.stop_battery_test` | Start or cancel the UPS battery self-test. Scheduled runs are opt-in (see Options). |
 | `viewpower.report_tested_device` | Creates a notification with a prefilled GitHub issue form for the supported-devices list. Nothing is uploaded automatically. Button: **Report tested device**. |
 
@@ -131,7 +132,7 @@ Replace `notify.my_device` and the entity IDs with your own under **Settings →
 |---|---|
 | Login failed / re-authentication | Password changed in ViewPower. Use the re-authentication dialog or **Reconfigure**. |
 | Cannot connect / not initialized | Check host, port `15178`, path `/ViewPower`. Open the URL in a browser from the Home Assistant host. ViewPower must report `SYSTEM_INITIALIZED`. |
-| Measured OS shutdown stays empty | Run **Start OS shutdown measurement**, complete a guided reboot (or set a ping target), then select **From measurement**. |
+| Measured OS shutdown stays empty | On Home Assistant OS run **Start OS shutdown measurement** and complete a guided reboot. Without Supervisor set a ping target first. Then select **From measurement**. |
 | Auto-apply does nothing | Off by default. Enable the option/switch, or call `apply_recommended_shutdown_settings`. Nothing is written while the recommendation reports a problem. |
 | Diagnostic sensors missing | Many are disabled by default — enable them under the entity settings. |
 
