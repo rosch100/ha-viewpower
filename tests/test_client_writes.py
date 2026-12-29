@@ -53,6 +53,7 @@ async def test_update_local_shutdown_and_realtime_ctrl() -> None:
             return web.Response(text="nologin")
         data = await request.post()
         state["writes"].append(("shutdown", dict(data)))
+        state["shutdown_query"] = dict(request.query)
         return web.Response(text="success")
 
     async def realtime(request: web.Request) -> web.Response:
@@ -83,14 +84,21 @@ async def test_update_local_shutdown_and_realtime_ctrl() -> None:
             local = await client.async_get_shutdown_local()
             assert local["batCapacity"] == 30
             await client.async_update_local_shutdown(
-                {"batModeShutdownTime": "6", "modeShutdown": "0"}
+                {
+                    "batModeShutdownTime": "6",
+                    "modeShutdown": "0",
+                    "remoteAddrs": "10.0.0.1,10.0.0.2",
+                }
             )
             await client.async_realtime_ctrl("USB2616F549", REALTIME_BUZZER_ON)
             assert state["writes"][0][0] == "shutdown"
             assert state["writes"][0][1] == {
                 "batModeShutdownTime": "6",
                 "modeShutdown": "0",
+                "remoteAddrs": "10.0.0.1,10.0.0.2",
             }
+            # Query string carries the same remoteAddrs as the form body.
+            assert state["shutdown_query"]["remoteAddrs"] == "10.0.0.1,10.0.0.2"
             assert state["writes"][1][1]["type"] == REALTIME_BUZZER_ON
     finally:
         await runner.cleanup()
