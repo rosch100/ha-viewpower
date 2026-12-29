@@ -46,9 +46,12 @@ class ViewPowerNumberDescription(NumberEntityDescription):
 
 async def _fresh_local(coordinator: ViewPowerCoordinator) -> dict:
     try:
-        return await coordinator.client.async_get_shutdown_local()
+        local = await coordinator.client.async_get_shutdown_local()
     except ViewPowerError as err:
         raise HomeAssistantError(f"Could not read shutdown settings: {err}") from err
+    if not local:
+        raise HomeAssistantError("ViewPower returned no local shutdown settings")
+    return local
 
 
 async def _write_shutdown_seconds(

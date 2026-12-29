@@ -4,6 +4,12 @@ Sensoren und Steuerungen für USV-Geräte unter **ViewPower** / **ViewPowerHTML*
 
 Die Einrichtung verlangt **Benutzername** und **Passwort**. Werkseinstellungen laut Handbuch: Benutzer `Administrator`, Passwort `administrator`. Der Client meldet sich wie die ViewPower-Weboberfläche an, behält die Session und meldet sich bei `nologin` erneut an.
 
+## Voraussetzungen
+
+- Home Assistant 2026.12.0 oder neuer
+- ViewPowerHTML mit angeschlossener USV (`isInitialized` → `SYSTEM_INITIALIZED`)
+- Netzwerkzugriff auf `http://{host}:15178/ViewPower`
+
 ## Konfiguration
 
 | Feld | Standard |
@@ -24,11 +30,11 @@ Die Einrichtung verlangt **Benutzername** und **Passwort**. Werkseinstellungen l
 | Einstellungen automatisch schreiben | aus | Empfehlung bei Abweichung je Poll schreiben |
 | Geplante Batterie-Selbsttests ausführen | aus | Opt-in: Batterie-Selbsttest automatisch im Intervall unten (Netz + `canBatteryTest`) |
 | Intervall des Batterie-Selbsttests (Tage) | 30 | Nur wirksam, wenn geplante Selbsttests aktiviert sind (1–365) |
-| Ping-Ziel für Betriebssystem-Abschaltzeit-Messung | (leer) | Optionaler Host für den Ping-Beobachter; leer lassen für geführte/HassOS-Messung |
+| Ping-Ziel für Betriebssystem-Abschaltzeit-Messung | (leer) | Optionaler Host für den Ping-Beobachter; auf Home Assistant OS leer lassen für die geführte Supervisor-Host-Log-Messung. Ohne Supervisor erforderlich |
 
 ## Unterstützt vs. nicht verfügbar
 
-**Unterstützt:** Monitor (Spannung/Last/Batterie/Laufzeit), Bypass, Summer-Schalter, Lade-/Übertemperatur-Flags, Warnungsanzahl, USV-Ratings, Herunterfahrzeit und Schwelle schwache Batterie (lesen + schreiben), Sicherheitszuschlag, Select für angenommene OS-Dauer (feste Werte oder Messung), Sensor gemessene OS-Abschaltzeit, empfohlene Herunterfahrzeit / Restlaufzeitreserve, Batterie-Selbsttest Start/Stop (geplant opt-in), empfohlene Einstellungen übernehmen, Betriebssystem-Abschaltzeit messen (geführt, HassOS-Host-Logs oder optionaler Ping), getestetes Gerät melden, Diagnostik-Download.
+**Unterstützt:** Monitor (Spannung/Last/Batterie/Laufzeit), Bypass, Summer-Schalter, Lade-/Übertemperatur-Flags, Warnungsanzahl, USV-Ratings, Herunterfahrzeit und Schwelle schwache Batterie (lesen + schreiben), Sicherheitszuschlag, Select für angenommene OS-Dauer (feste Werte oder Messung), Sensor gemessene OS-Abschaltzeit, empfohlene Herunterfahrzeit / Restlaufzeitreserve, Batterie-Selbsttest Start/Stop (geplant opt-in), empfohlene Einstellungen übernehmen, Betriebssystem-Abschaltzeit messen (geführt über zeitgestempelte HassOS-Host-Logs, oder Ping ohne Supervisor), getestetes Gerät melden, Diagnostik-Download.
 
 **Nicht verfügbar (keine Struts-API):** Befehlsdatei-Test, Laufzeitschätzung, Energie/CO₂, Connected Equipment, geplante Shutdowns.
 
@@ -43,7 +49,7 @@ Alle Aktionen erwarten den Konfigurationseintrag (`entry_id`). Aufruf unter **En
 | Aktion | Wirkung |
 |---|---|
 | `viewpower.apply_recommended_shutdown_settings` | Schreibt die berechnete Herunterfahrzeit und „USV nach OS-Abschaltung ausschalten“. Schreibt nichts, wenn die Empfehlung ein Problem meldet (z. B. Messung gewählt, aber noch kein Messwert). |
-| `viewpower.start_os_shutdown_measurement` | Startet eine geführte Betriebssystem-Abschaltzeit-Messung oder pinged das konfigurierte Ziel bis unerreichbar. Unter Home Assistant OS werden Host-Logs des vorherigen Boots genutzt, wenn verfügbar. Button: **Betriebssystem-Abschaltzeit messen**. |
+| `viewpower.start_os_shutdown_measurement` | Unter Home Assistant OS startet eine geführte Messung aus zeitgestempelten Host-Logs des vorherigen Boots. Ohne Supervisor ein Ping-Ziel setzen; der Ping läuft, bis das Ziel unerreichbar ist. Button: **Betriebssystem-Abschaltzeit messen**. |
 | `viewpower.start_battery_test` / `viewpower.stop_battery_test` | Batterie-Selbsttest starten oder abbrechen. Geplante Läufe sind opt-in (siehe Optionen). |
 | `viewpower.report_tested_device` | Erzeugt eine Benachrichtigung mit vorausgefülltem GitHub-Issue-Formular für die Geräteliste. Es wird nichts automatisch hochgeladen. Button: **Getestetes Gerät melden**. |
 
@@ -124,7 +130,7 @@ actions:
 |---|---|
 | Anmeldung fehlgeschlagen / erneute Authentifizierung | Passwort in ViewPower geändert. Dialog zur erneuten Authentifizierung oder **Neu konfigurieren** nutzen. |
 | Keine Verbindung / nicht initialisiert | Host, Port `15178`, Pfad `/ViewPower` prüfen. URL vom Home-Assistant-Host im Browser öffnen. ViewPower muss `SYSTEM_INITIALIZED` melden. |
-| Gemessene OS-Abschaltzeit bleibt leer | **Betriebssystem-Abschaltzeit messen** ausführen, geführten Neustart abschließen (oder Ping-Ziel setzen), dann **Aus Messung** wählen. |
+| Gemessene OS-Abschaltzeit bleibt leer | Auf Home Assistant OS **Betriebssystem-Abschaltzeit messen** ausführen und den geführten Neustart abschließen. Ohne Supervisor zuerst ein Ping-Ziel setzen. Dann **Aus Messung** wählen. |
 | Auto-Apply macht nichts | Standardmäßig aus. Option/Schalter aktivieren oder `apply_recommended_shutdown_settings` aufrufen. Bei Problemmeldung der Empfehlung wird nichts geschrieben. |
 | Diagnosesensoren fehlen | Viele sind standardmäßig deaktiviert — unter den Entity-Einstellungen aktivieren. |
 

@@ -295,14 +295,17 @@ class ViewPowerClient:
         return await self._get_json(SHUTDOWN_DEFAULT_REMOTE_PATH)
 
     @_serialized
-    async def async_update_local_shutdown(
-        self, fields: Mapping[str, str], *, remote_addrs: str = ""
-    ) -> None:
-        """Write local shutdown settings (UI form POST)."""
+    async def async_update_local_shutdown(self, fields: Mapping[str, str]) -> None:
+        """Write local shutdown settings (UI form POST).
+
+        ``remoteAddrs`` travels in both the query string and the form
+        body (as read from getDefaultLocal); derive the query value
+        from the body so the two can never conflict.
+        """
         await self._write_expect_success(
             SHUTDOWN_UPDATE_LOCAL_PATH,
             fields,
-            params={"remoteAddrs": remote_addrs},
+            params={"remoteAddrs": fields.get("remoteAddrs", "")},
         )
 
     @_serialized
