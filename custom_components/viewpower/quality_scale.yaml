@@ -102,7 +102,7 @@ rules:
     comment: One device per UPS with model, firmware, serial and configuration URL.
   diagnostics:
     status: done
-    comment: diagnostics.py downloads the entry and the last UPS data; credentials are redacted.
+    comment: diagnostics.py downloads the entry and the last UPS data without the raw device payloads (including the device tree, which names other hosts); credentials are redacted.
   discovery:
     status: exempt
     comment: ViewPower is configured by host and port; no mDNS/SSDP discovery is offered.
