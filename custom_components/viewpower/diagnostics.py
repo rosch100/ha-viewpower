@@ -22,6 +22,9 @@ DATA_REDACT = {
 _RAW_PAYLOAD_KEYS = (
     "raw_monitor",
     "raw_ups_info",
+    # The device tree names every ViewPower host in the topology, not only
+    # the one this entry monitors, so it stays out of the download as well.
+    "raw_device_tree",
     "raw_shutdown_local",
     "raw_shutdown_remote",
 )
